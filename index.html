@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade A</title>
+<meta name="claude:search" content="Grade A, a study hub for students with @bcp.org accounts. Sign in to a home page with the leaderboard and your courses; a dark blue top bar carries admin announcements, study-group messages and your profile. Open APUSH, Biology or Rhetoric for notes, a clickable timeline, games, practice tests and a leaderboard.">
+<meta name="theme-color" content="#0e2850">
+<meta name="description" content="Grade A: a study hub with notes, key terms, timelines, games, practice tests and a leaderboard. APUSH Unit 5 (1844–1890).">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grade A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script defer src="config.js"></script>
+<script defer src="supabase.js"></script>
+</head>
+<body>
+
+<div class="ga-top" id="gaTop" hidden><div class="in">
+ <button class="ga-brand" data-go="home" aria-label="Grade A, go home"><i aria-hidden="true">A</i>Grade A</button>
+ <div class="ga-crumbs" id="gaCrumbs"></div>
+ <span class="ga-sp"></span>
+ <button class="ga-tbtn" id="gaMsgBtn" data-go="people" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8 9 9 0 0 1-3.5-.7L3 20l1.3-3.9A8 8 0 0 1 3.5 11.5 8.4 8.4 0 0 1 12 3.5a8.4 8.4 0 0 1 9 8z"/></svg><span>Messages</span><span class="ga-tcount" id="gaMsgN" hidden>0</span></button>
+ <div class="ga-bellwrap"><button class="ga-bell" id="gaBell" aria-haspopup="menu" aria-expanded="false" aria-label="Announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="ga-bell-n" id="gaBellN" hidden>0</span></button>
+  <div class="ga-menu ga-bellmenu" id="gaBellMenu" role="dialog" aria-label="Notifications" hidden><div id="gaBellList"></div></div></div>
+ <button class="ga-home" id="gaHomeBtn" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Home</span></button>
+ <div class="ga-userwrap"><button class="ga-user" id="gaUser" aria-haspopup="menu" aria-expanded="false"><span class="ga-av" id="gaAv"></span><span class="nm" id="gaNm"></span></button>
+  <div class="ga-menu" id="gaUserMenu" role="menu" hidden><div class="who" id="gaWho"></div><button role="menuitem" data-go="admin" id="gaAdminBtn" hidden>Admin page</button><button role="menuitem" data-go="people">Friends & study groups <span class="ga-socn" hidden></span></button><button role="menuitem" id="gaNameOpen">Change my name</button><button role="menuitem" id="gaPwOpen">Change password</button><button role="menuitem" data-go="suggest">Suggest something</button><button role="menuitem" data-go="board">Leaderboard</button><button role="menuitem" id="gaAnimBtn">Page animations: On</button><button role="menuitem" id="gaSignOut">Sign out</button><button role="menuitem" id="gaDelOpen" class="ga-danger-item">Delete account</button></div></div>
+</div></div>
+
+<dialog id="gaRecDlg" class="ga-dlg" aria-labelledby="gaRecTitle">
+ <form id="fRecover" method="dialog" novalidate>
+  <h2 id="gaRecTitle" style="color:var(--ink)">Set a new password</h2>
+  <label class="ga-field">New password<span class="ga-hint">At least 8 characters</span><input id="recPw" type="password" autocomplete="new-password" required></label>
+  <label class="ga-field">Confirm new password<input id="recPw2" type="password" autocomplete="new-password" required></label>
+  <p class="ga-err" id="recErr" aria-live="polite"></p>
+  <div class="ga-dlg-row"><button type="submit" class="ga-danger" style="background:#173a6b">Save new password</button></div>
+ </form>
+</dialog>
+<dialog id="gaDelDlg" class="ga-dlg" aria-labelledby="gaDelTitle">
+ <form id="fDelete" method="dialog" novalidate>
+  <h2 id="gaDelTitle">Delete your account?</h2>
+  <p>This permanently deletes <b id="gaDelWho"></b> from this device: your progress, categories, pinned courses and your spot on the leaderboard. It can't be undone.</p>
+  <label class="ga-field">Enter your password to confirm<span class="ga-pw"><input id="delPw" type="password" autocomplete="current-password" required><button type="button" class="ga-peek" aria-label="Show password">Show</button></span></label>
+  <p class="ga-err" id="delErr" aria-live="polite"></p>
+  <div class="ga-dlg-row"><button type="button" class="btn" id="gaDelCancel">Cancel</button><button type="submit" class="ga-danger">Delete my account</button></div>
+ </form>
+</dialog>
+
+<dialog id="gaNameDlg" class="ga-dlg" aria-labelledby="gaNameTitle">
+ <form id="fName" novalidate>
+  <h2 id="gaNameTitle">Change your name</h2>
+  <p>This is the name other students see on the leaderboard, in friend requests and in study groups.</p>
+  <label class="ga-field">Your name<input id="nmInput" maxlength="40" autocomplete="name" required></label>
+  <p class="ga-err" id="nmErr" aria-live="polite"></p>
+  <div class="ga-dlg-row"><button type="button" class="btn" id="nmCancel">Cancel</button><button type="submit" class="btn pri" id="nmSave">Save name</button></div>
+ </form>
+</dialog>
+
+<dialog id="gaPwDlg" class="ga-dlg" aria-labelledby="gaPwTitle">
+ <form id="fPw" novalidate>
+  <h2 id="gaPwTitle">Change password</h2>
+  <label class="ga-field">Current password<span class="ga-pw"><input id="pwOld" type="password" autocomplete="current-password" required><button type="button" class="ga-peek" aria-label="Show password">Show</button></span></label>
+  <label class="ga-field">New password<span class="ga-hint">At least 8 characters</span><input id="pwNew" type="password" autocomplete="new-password" required></label>
+  <label class="ga-field">Confirm new password<input id="pwNew2" type="password" autocomplete="new-password" required></label>
+  <p class="ga-err" id="pwErr" aria-live="polite"></p>
+  <div class="ga-dlg-row"><button type="button" class="btn" id="pwCancel">Cancel</button><button type="submit" class="btn pri">Save new password</button></div>
+ </form>
+</dialog>
+<div class="ga-boot" id="gaBoot" role="status"><span class="ga-brand"><i aria-hidden="true">A</i>Grade A</span><span>Loading…</span></div>
+<main id="v-auth" hidden>
+ <div class="ga-hero">
+  <div>
+   <h1 class="ga-logo">Grade A</h1>
+   <div class="ga-rule"></div>
+   <p class="ga-pitch">Sign in to study for your BCP classes.</p>
+   <p class="ga-flash" id="gaFlash" role="status" hidden></p>
+   
+  </div>
+  <div class="ga-auth">
+   <div class="ga-tabs" role="tablist" aria-label="Sign in or create an account">
+    <button role="tab" id="tabIn" data-tab="in" aria-selected="true" aria-controls="fSignIn">Sign in</button>
+    <button role="tab" id="tabUp" data-tab="up" aria-selected="false" aria-controls="fSignUp">Create account</button>
+   </div>
+   <form id="fSignIn" method="post" action="#" autocomplete="on" novalidate>
+    <label class="ga-field">School email<input id="siEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="you@bcp.org" required></label>
+    <label class="ga-field">Password<span class="ga-pw"><input id="siPw" name="password" type="password" autocomplete="current-password" required><button type="button" class="ga-peek" aria-label="Show password">Show</button></span></label>
+    <label class="ga-chk"><input type="checkbox" id="siKeep" checked> Keep me signed in</label>
+    <button class="ga-go" type="submit">Sign in</button>
+    <p class="ga-err" id="siErr" aria-live="polite"></p>
+    <button type="button" class="ga-link" id="gaForgotBtn">Forgot your password?</button>
+   </form>
+   <form id="fForgot" method="post" action="#" novalidate hidden>
+    <h2>Reset your password</h2>
+    <p class="ga-small" style="margin:0 0 14px">Enter your school email and we'll send a link to set a new password.</p>
+    <label class="ga-field">School email<input id="fgEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="you@bcp.org" required></label>
+    <button class="ga-go" type="submit">Send reset link</button>
+    <p class="ga-err" id="fgErr" aria-live="polite"></p>
+    <button type="button" class="ga-link" id="fgBack">Back to sign in</button>
+   </form>
+   <form id="fSignUp" method="post" action="#" autocomplete="on" novalidate hidden>
+    <label class="ga-field">Name<span class="ga-hint">Shown on the leaderboard</span><input id="suName" name="name" autocomplete="nickname" maxlength="40" required></label>
+    <label class="ga-field">School email<span class="ga-hint">Must end in @bcp.org</span><input id="suEmail" name="username" type="email" autocomplete="username" inputmode="email" placeholder="you@bcp.org" required></label>
+    <label class="ga-field">Password<span class="ga-hint">At least 8 characters. Your browser can save it.</span><span class="ga-pw"><input id="suPw" name="new-password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="ga-peek" aria-label="Show password">Show</button></span></label>
+    <label class="ga-field">Confirm password<input id="suPw2" name="confirm-password" type="password" autocomplete="new-password" required></label>
+    <label class="ga-chk"><input type="checkbox" id="suKeep" checked> Keep me signed in</label>
+    <button class="ga-go" type="submit">Create account</button>
+    <p class="ga-err" id="suErr" aria-live="polite"></p>
+   </form>
+  </div>
+ </div>
+ <div class="ga-foot">Grade A · accounts are for @bcp.org emails<span id="gaMode"></span></div>
+</main>
+
+<main id="v-home" hidden><div class="ga-page ga-home-page">
+ <div class="ga-welcome">
+  <div><p class="ga-kicker">Grade A</p><h1 class="ga-title" id="homeHi">Welcome back</h1></div>
+  <div class="ga-wstats" id="homeStats"></div>
+ </div>
+ <div class="ga-resumebar" id="homeResume" hidden></div>
+ <section class="ga-home-board" aria-labelledby="hbH">
+  <div class="ga-sec-head"><h2 class="ga-h2" id="hbH">Leaderboard</h2><button class="btn" data-go="board">Full leaderboard</button></div>
+  <div class="ref" id="homeBoard"></div>
+ </section>
+ <section aria-labelledby="hcH">
+  <div class="ga-sec-head"><h2 class="ga-h2" id="hcH">Your courses</h2><button class="btn" data-go="admin" id="homeAdminBtn" hidden>Admin page</button></div>
+  <p class="ga-lead" style="margin-top:-2px">Tap a course to open it. Use the <b>⋮</b> button to pin one to the top.</p>
+  <div class="ga-grid" id="courseGrid"></div>
+ </section>
+</div></main>
+
+<main id="v-admin" hidden><div class="ga-page">
+ <p class="ga-kicker">Admins only</p>
+ <h1 class="ga-title">Admin page</h1>
+ <p class="ga-lead">Send announcements, manage admins, choose which games students can play, and see who's using Grade A.</p>
+
+ <section class="adm-card" aria-labelledby="admSugH">
+  <h2 class="ga-h2" id="admSugH">Suggestions</h2>
+  <p class="adm-sub">Ideas sent in by students. Approving a practice question, key term or timeline event adds it to the practice test, flashcards and games for everyone the next time they open Grade A. Game ideas and other suggestions are just marked approved, so you know what to build.</p>
+  <div class="lb-tabs" role="tablist" aria-label="Suggestion status" id="admSugTabs"></div>
+  <div id="admSugList" class="adm-list" style="margin-top:10px"></div>
+ </section>
+
+ <section class="adm-card" aria-labelledby="admAnnH">
+  <h2 class="ga-h2" id="admAnnH">Send an announcement</h2>
+  <p class="adm-sub">Every student sees it under the bell at the top of the page, with a red dot until they read it.</p>
+  <form id="fAnn" novalidate>
+   <label class="ga-field">Title<input id="admAnnTitle" maxlength="120" placeholder="e.g. Unit 5 test moved to Friday"></label>
+   <label class="ga-field">Message<textarea id="admAnnBody" rows="4" maxlength="4000" placeholder="What do students need to know?"></textarea></label>
+   <button class="btn pri" type="submit">Send to everyone</button>
+   <p class="ga-err" id="admAnnErr" aria-live="polite"></p>
+  </form>
+  <h3 class="adm-h3">Sent announcements</h3>
+  <div id="admAnnList" class="adm-list"></div>
+ </section>
+
+ <section class="adm-card" aria-labelledby="admAdmH">
+  <h2 class="ga-h2" id="admAdmH">Admins</h2>
+  <p class="adm-sub">Add someone by their @bcp.org email. If they haven't signed up yet, they're invited; once they have an account, press Make admin next to their email to finish. That second step stops someone else from signing up with their email first.</p>
+  <form id="fAdmin" class="adm-row" novalidate>
+   <label class="ga-field" style="flex:1;margin:0">Email<input id="admEmail" type="email" inputmode="email" placeholder="name@bcp.org" autocomplete="off"></label>
+   <button class="btn pri" type="submit" style="align-self:flex-end">Add admin</button>
+  </form>
+  <p class="ga-err" id="admAdminErr" aria-live="polite"></p>
+  <div id="admAdmins" class="adm-list"></div>
+ </section>
+
+ <section class="adm-card" aria-labelledby="admGameH">
+  <h2 class="ga-h2" id="admGameH">Games</h2>
+  <p class="adm-sub">Turn a game off to hide it from every student's Arcade. You can turn it back on any time.</p>
+  <div id="admGames" class="adm-list"></div>
+ </section>
+
+ <section class="adm-card" aria-labelledby="admOffH">
+  <h2 class="ga-h2" id="admOffH">Official categories</h2>
+  <p class="adm-sub">Categories admins published for everyone in the Category builder.</p>
+  <div id="admOfficial" class="adm-list"></div>
+ </section>
+
+ <section class="adm-card" aria-labelledby="admStuH">
+  <h2 class="ga-h2" id="admStuH">Students</h2>
+  <div id="admStudents" class="ref"></div>
+ </section>
+</div></main>
+
+<main id="v-suggest" hidden><div class="ga-page">
+ <p class="ga-kicker">Help build Grade A</p>
+ <h1 class="ga-title">Suggest something</h1>
+ <p class="ga-lead">Have an idea for a game, a practice question, a key term or a timeline event? Send it in. An admin reviews every suggestion. Approved questions, terms and events go straight into the practice test, flashcards and games.</p>
+ <section class="adm-card" aria-labelledby="sgH">
+  <h2 class="ga-h2" id="sgH">What are you suggesting?</h2>
+  <div class="sg-kinds" id="sgKinds" role="radiogroup" aria-label="Type of suggestion"></div>
+  <form id="fSuggest" novalidate>
+   <div id="sgFields"></div>
+   <button class="btn pri" type="submit">Send to the admins</button>
+   <p class="ga-err" id="sgErr" aria-live="polite"></p>
+  </form>
+ </section>
+ <section class="adm-card" aria-labelledby="sgMineH">
+  <h2 class="ga-h2" id="sgMineH">Your suggestions</h2>
+  <div id="sgMine" class="adm-list"></div>
+ </section>
+</div></main>
+
+<main id="v-course" hidden><div class="ga-page">
+ <p class="ga-kicker">Course</p>
+ <h1 class="ga-title" id="crsTitle">AP U.S. History</h1>
+ <p class="ga-lead" id="crsLead">Pick a unit. Each unit has notes, key terms, the timeline, games and a practice test.</p>
+ <div class="ga-grid" id="unitGrid"></div>
+ <section class="ga-board" id="board">
+  <h2 class="ga-h2">Leaderboard</h2>
+  <p class="ga-lead" style="font-size:15.5px">Who's doing best on practice tests, games and categories.</p>
+  <div class="ref" id="boardBox"></div>
+ </section>
+</div></main>
+
+
+<main id="v-people" hidden><div class="ga-page"><p class="ga-kicker">Grade A</p><h1 class="ga-title">Friends & study groups</h1><div id="pplBody"></div></div></main>
+<main id="v-group" hidden><div class="ga-page" id="grpBody"></div></main>
+<main id="v-call" hidden><div class="ga-page call-page" id="callBody"></div></main>
+<main id="v-rhet" hidden>
+<header class="band bio-head rh-head"><div class="wrap"><p class="bio-kick">Course</p><h1>Rhetoric</h1><p class="sub">Debate and speech: the Debate Bible, drills you can record, practice rounds with flows, a card grader, extemp prep and your grades vs. effort.</p></div></header>
+<nav class="ga-nav bio-nav" aria-label="Rhetoric pages"><div class="ga-navbar" id="rhNav"></div></nav>
+<section class="band notes bio-body"><div class="wrap" id="rhBody"></div></section>
+</main>
+
+<main id="v-bunit" hidden>
+<header class="band bio-head"><div class="wrap">
+ <p class="bio-kick" id="bhKick"></p>
+ <h1 id="bhTitle"></h1>
+ <p class="sub" id="bhSub"></p>
+ <div class="bio-meta" id="bhMeta"></div>
+</div></header>
+<nav class="ga-nav bio-nav" aria-label="Unit pages"><div class="ga-navbar" id="bNav"></div></nav>
+<section class="band notes bio-body"><div class="wrap" id="bBody"></div></section>
+</main>
+
+<div class="ga-toast" id="gaToast" role="status" aria-live="polite"></div>
+<div class="ga-intro" id="gaIntro" hidden aria-hidden="true"><canvas></canvas><div class="ga-intro-t"><small></small><b></b><i></i></div><span class="ga-intro-skip">tap to skip</span></div>
+
+<div id="v-unit" hidden>
+
+<nav class="ga-nav" aria-label="Unit 5 pages"><div class="ga-navbar" id="gaNavbar"></div><div class="ga-npanel" id="gaNPanel" hidden></div></nav>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Everything for the Unit 5 test</h1>
+   <p class="sub">Sectional crisis, Civil War, Reconstruction and the West, 1844 to 1890. Every heading, term, person, number, map, image, document, historian and exam tip from your study guide, plus flashcards and a practice test.</p>
+   <form class="srch" id="sf"><input id="q" type="search" placeholder="Search everything (try: Dred Scott, 1854, Sumner, sharecropping)" aria-label="Search all notes"><button type="submit">Search</button><button type="button" id="clr">Clear</button></form>
+   <div id="srchinfo" aria-live="polite"></div>
+  </div>
+  <div class="tl">
+   <div class="fig"><svg id="tlsvg" role="img" aria-label="Timeline 1844 to 1877"></svg></div>
+   <div id="tlcap">Tap any dot on the timeline to see the event.</div>
+   <div class="legend"><span><i style="background:#c8a24a"></i>Sectional crisis, 1844–1861</span><span><i style="background:#e0485c"></i>Civil War, 1861–1865</span><span><i style="background:#6fa7e8"></i>Reconstruction, 1865–1877</span></div>
+  </div>
+ </div>
+</header>
+
+
+
+
+<section class="band notes" id="big"><div class="wrap">
+<h2>The big picture in five minutes</h2>
+<p class="lead">If you remember nothing else, remember this chain of cause and effect. Every question on the test hangs off it.</p>
+<div class="two">
+ <div class="box"><h4>1. Land from Mexico reopens slavery (1844–1850)</h4>The U.S.-Mexico War adds the Mexican Cession. Should slavery go there? Wilmot Proviso says no; Calhoun says Congress can't stop it; Cass and Douglas say let settlers decide (popular sovereignty). The Compromise of 1850 patches it, but its Fugitive Slave Act radicalizes the North.</div>
+ <div class="box"><h4>2. The party system breaks (1850–1858)</h4>Uncle Tom's Cabin, filibusters, the Ostend Manifesto and the Kansas-Nebraska Act (1854) convince northerners a "slave power" runs Washington. Whigs collapse, Know-Nothings rise and split, Republicans form (1854). Bleeding Kansas, the caning of Sumner and Dred Scott (1857) deepen the split.</div>
+ <div class="box"><h4>3. Lincoln wins, the South leaves (1858–1861)</h4>Lincoln-Douglas debates, John Brown's raid (1859), and a Democratic Party split in two hand Lincoln a 4-way victory in 1860 with no southern votes. Seven Deep South states secede; the Crittenden Compromise fails; Fort Sumter (April 1861) brings war and four more states out.</div>
+ <div class="box"><h4>4. Union wins a long "hard war" (1861–1865)</h4>No quick victory. The Union's people, railroads, factories, farms and new finance (greenbacks, bonds, income tax) outlast the Confederacy. Emancipation (1863) and 180,000+ Black soldiers turn the war against slavery. Gettysburg and Vicksburg (July 1863), then Grant and Sherman's total war, end it at Appomattox (April 1865).</div>
+ <div class="box"><h4>5. Reconstruction rises and falls (1865–1877)</h4>Johnson's lenient plan lets Black Codes appear; Congress takes over: Civil Rights Act 1866, 14th and 15th Amendments, military Reconstruction, Johnson's impeachment. Freedpeople build churches, schools and communities but get no land, so sharecropping follows. Klan terror, the Panic of 1873, scandals, Supreme Court rulings and the Compromise of 1877 end it.</div>
+ <div class="box"><h4>The thesis-level takeaways</h4>Slavery's expansion, not slavery alone, broke the Union. The war expanded federal power permanently. Emancipation went from war tool to war aim. Reconstruction changed the Constitution for good (13th, 14th, 15th) but failed to protect Black southerners economically or physically, and the Lost Cause won the memory war until Du Bois and later historians.</div>
+</div>
+</div></section>
+
+<section class="band notes" id="games"><div class="wrap">
+<h2>Arcade</h2>
+<p class="lead">Seven games for sorting categories, memorizing terms and people, and nailing the timeline. Every point you score goes on the leaderboard, so better play means a higher rank.</p>
+<p style="margin:10px 0 0"><button class="btn" data-go="suggest">Have an idea for a game? Suggest it</button></p>
+<div id="gmHub" class="gm-hub"></div>
+<div id="gmPlay" class="gm-play" hidden><div class="gm-row" style="margin:16px 0 12px"><button class="btn gm-back" id="gmBack">← All games</button></div><div class="gm-stage" id="gmStage" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band notes chap" id="ch12"><div class="wrap">
+<h2>Chapter 12 · Sectional Conflict and Crisis, 1844–1861</h2>
+<div class="kq"><b>Learning focus:</b> Why did the new Republican Party arise, and what events led to Democratic division and southern secession?</div>
+
+<div class="sec" id="c12-open"><h3>Opening: Lincoln, gold and the stakes</h3><ul>
+<li><b>Spot Resolution (Dec 1847):</b> freshman Whig congressman Abraham Lincoln demanded Polk name the exact spot where the war began (critics thought U.S. troops had been on Mexican soil). It went nowhere; newspapers mocked "Spotty Lincoln"; he lost and returned to law in Springfield.</li>
+<li><b>Gold rush (1849):</b> men from the U.S., Mexico, Chile, Hawaii, Britain and beyond rushed to California; San Francisco boomed; few got rich; it brought vigilantism, racial conflict and the near-extermination of California's Native peoples.</li>
+<li>The <b>Mexican cession</b> (land won in the war) reignited the fight over slavery's expansion. Most white northerners were not abolitionists but feared the <b>"slave power"</b> and wanted western land kept as <b>"free soil"</b> for white farmers.</li>
+<li>Antislavery politicians pointed to the <b>Northwest Ordinance (1787)</b>, which barred slavery in the Midwest; southerners said the Constitution protected slave property everywhere.</li>
+<li>By 1850 radicals talked secession; others launched private invasions of Latin America; violence hit California, Kansas, Virginia and the Senate floor; both major parties fractured; by 1861 the Union broke.</li>
+</ul></div>
+
+<div class="sec" id="c12-free"><h3>Consequences of the U.S.-Mexico War, 1844–1850 · "Free Soil" in politics</h3>
+<div class="kq">How did U.S. acquisition of lands in the U.S.-Mexico War trigger political conflicts?</div><ul>
+<li>Emerson predicted the U.S. would conquer Mexico but "Mexico will poison us." The war sparked sectional conflict even while it was fought.</li>
+<li>Free soil parties copied midwestern states like <b>Illinois and Indiana</b> that banned slavery <i>and</i> banned Black people from entering: free soil was often anti-Black, not pro-equality.</li>
+<li><b>Election of 1846:</b> voters rejected Polk's war policy; Whigs took the House and called for a pledge to take no Mexican land. Ohio Democrat <b>Thomas Morris</b> had warned in 1839 that slavery aimed "to govern the country."</li>
+<li><b>Wilmot Proviso (1846):</b> Pennsylvania Democrat <b>David Wilmot</b> proposed banning slavery in any territory taken from Mexico. It passed the House (Whigs + antislavery Democrats) on sectional lines but died in the Senate when a few proslavery northern senators joined the South. It was never law, but it set the debate.</li>
+</ul><div class="tip"><b>Exam tip:</b> Know the connection between the Mexican-American War and growing conflict over slavery.</div></div>
+
+<div class="sec" id="c12-cession"><h3>Slavery in the Mexican Cession</h3><ul>
+<li>Polk, Secretary of State <b>Buchanan</b>, and Senators <b>Stephen Douglas</b> (IL) and <b>Jefferson Davis</b> (MS) wanted land deep south of the Rio Grande. <b>John C. Calhoun</b> objected on racial grounds (did not want to absorb mixed-race Mexicans): "Ours is a government of the white man." To unify Democrats, Polk took only sparsely settled New Mexico and California.</li>
+<li><b>Treaty of Guadalupe Hidalgo (1848):</b> U.S. paid Mexico <b>$15 million</b> for more than <b>one-third</b> of Mexico: present-day California, Nevada, Utah, Arizona, New Mexico and half of Colorado (Map 12.1). Polk called it second only to the Louisiana Purchase.</li>
+<li>Congress created the <b>Oregon Territory (1848)</b>; the <b>Oregon Donation Land Claim Act (1850)</b> gave farm-sized plots to settlers arriving before 1854. Treaties wiped out Native land titles across the new West.</li>
+<li>People argued whether the dry Southwest could even support slavery or cotton.</li>
+<li><b>"Slave power" conspiracy:</b> after the Senate killed the Proviso, northerners charged southern politicians with dominating the federal government, pointing to the <b>three-fifths clause</b> (slaves counted for representation though they could not vote) and Democratic appointments favoring the South.</li>
+<li><b>Free soil movement:</b> ordinary northerners like New York farmer <b>Abijah Beckwith</b> saw slavery as "aristocratic," a threat to equal distribution of land into family farms. Free soil grew out of a public-lands movement dating to the 1820s; it was finally fulfilled by the <b>Homestead Act of 1862</b>.</li>
+<li><b>Free Soil Party (1848):</b> less about slavery as a sin, more about slavery as a threat to republicanism and the Jeffersonian ideal of independent landowners. Backed by the American and Foreign Anti-Slavery Society. <b>Frederick Douglass</b> attended its first convention and endorsed it (more political clout than abolitionists). <b>William Lloyd Garrison</b> called its focus on white freeholders racist "whitemanism."</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate the impact of American victory in the Mexican War on Mexicans and American Indians in ceded lands.</div></div>
+
+<div class="sec" id="c12-1848"><h3>The Election of 1848</h3><ul>
+<li>Polk, worn out, did not run and died three months after leaving office.</li>
+<li><b>Democrats:</b> Senator <b>Lewis Cass</b> (MI), an expansionist (wanted Cuba, Yucatán, all of Oregon). He offered <b>squatter sovereignty</b>: settlers in each territory decide free or slave.</li>
+<li><b>Free Soil Party:</b> former president <b>Martin Van Buren</b>, with Conscience Whig <b>Charles Francis Adams</b> for VP. Antislavery northern Democrats joined.</li>
+<li><b>Whigs:</b> General <b>Zachary Taylor</b>, "Old Rough and Ready," a Louisiana slaveowner who defended slavery in the South but not in the territories. Whigs again won with a war hero (like Harrison in 1840).</li>
+<li><b>Result:</b> Taylor 47%, Cass 42%. Van Buren pulled enough Democratic votes in New York to cost Cass the state. Small antislavery blocs in New York had now sunk Clay (1844) and Cass (1848).</li>
+</ul><div class="tip"><b>Exam tip:</b> Outline how the post-war slavery debate shows both continuity and change over time.</div>
+<details class="ans"><summary>Skills question: How and why did "free soil" rise to prominence?</summary>Expansion created new land; northerners feared the slave power would grab it and shut out white family farmers; the 1820s public-land movement gave it roots; it let antislavery politics appeal to self-interest and racism rather than morality, so it won far more voters than abolitionism.</details></div>
+
+<div class="sec" id="c12-gold"><h3>California gold and racial warfare</h3><ul>
+<li><b>January 1848:</b> workers building a mill for <b>John A. Sutter</b> (Swiss immigrant who had become a Mexican citizen) found gold in the Sierra Nevada foothills. By Jan 1849, 61 ships had sailed from the Northeast around Cape Horn; by May, 12,000 wagons crossed the Missouri. Forty-niners came from South America, Europe, China, Australia.</li>
+<li><b>Forty-niners:</b> almost all men; chaotic camps; "claims clubs" settled disputes. Anglo miners expelled Indians, Mexicans and Chileans. When Chinese miners arrived (1850), whites demanded laws to expel them. Chilean <b>Vicente Pérez Rosales</b> mocked biased "Yankee" justice.</li>
+<li><b>Foreign Miner's Tax (1850):</b> a huge fee that drove out many Latino and Asian miners.</li>
+<li>Early miners took the easy gold; latecomers felt like "convicts"; diarrhea was "the disease of California." By the mid-1850s almost as many left San Francisco as arrived. Many became wageworkers for hydraulic/underground mining companies or turned to farming.</li>
+<li><b>Native genocide:</b> California Indians fell from about <b>150,000 (1848) to 30,000 (1861)</b> through disease, sexual assault, forced servitude and organized killing. Governor <b>Peter Burnett</b> (1851) predicted a "war of extermination." Congress rejected treaties with <b>119 tribes</b> (which had promised 7 million acres) and in 1853 set up five reservations of only 25,000 acres each, without protection. The <b>Yuki</b> of Round Valley fell from at least 5,000 (1854) to about 300 a decade later. Indians were kidnapped and sold to farmers.</li>
+<li><b>Californios:</b> the treaty promised Mexican property would be "inviolably respected." Of about 800 Spanish/Mexican land grants, a <b>Land Claims Commission</b> upheld 75%, but Anglo squatters (Jacksonian anti-monopoly attitude) pressured courts and many Californios sold cheaply.</li>
+<li>Farming boomed: wheat and barley exported to Europe; California's population hit 380,000 (1860) and 560,000 (1870). <b>The gold rush became a wheat boom.</b></li>
+<li>Image: Charles Nahl's <i>Miners in the Sierras</i> (1851–52) is idealized (neat cabin, red-white-blue laundry); reality was disease and makeshift camps.</li>
+</ul><details class="ans"><summary>Skills question: By 1870, what were the main results of the discovery of gold?</summary>Rapid population growth and statehood as a free state; international immigration (Chinese, Latin American) and nativist laws like the Foreign Miner's Tax; near-extermination and enslavement of Native peoples; Californios lost land; shift from mining to wage labor and a commercial wheat economy; it forced the slavery-in-the-territories crisis of 1850.</details></div>
+
+<div class="sec" id="c12-1850"><h3>1850: Crisis and Compromise</h3><ul>
+<li>British miner <b>William Shaw</b> brought a Chinese carpenter and a Malaysian worker; armed Anglos demanded to know if they were slaves; shunned and denied care, both workers died. Slavery questions followed Americans to the Pacific.</li>
+<li><b>Taylor</b> told California to skip the territorial stage; in <b>Nov 1849</b> Californians ratified a constitution banning slavery; Taylor urged admission as a free state.</li>
+<li><b>Four positions in Congress:</b>
+ <ol>
+ <li><b>Calhoun</b> (near death): a dual presidency (one North, one South), and the radical claim that Congress had <b>no power</b> to regulate slavery in territories because slaves were property protected by the Constitution. This contradicted 1787 and 1820 practice but gained Deep South support.</li>
+ <li><b>Extend the Missouri Compromise line (36°30′) to the Pacific</b>, backed by Buchanan and other northern Democrats.</li>
+ <li><b>Popular sovereignty</b>: Cass's idea, renamed by <b>Stephen Douglas</b> to sound democratic. Appealing because it took the issue off Congress's plate, but vague: could settlers decide at the territory's start, or only at statehood? Douglas never said.</li>
+ <li><b>Salmon P. Chase</b> (OH) and <b>William H. Seward</b> (NY): restrict slavery and eventually end it. Seward invoked "a higher law than the Constitution."</li>
+ </ol></li>
+<li><b>Compromise of 1850</b> (five separate laws; passed by <b>Henry Clay</b>, <b>Daniel Webster</b>, Stephen Douglas, signed by <b>Millard Fillmore</b> after Taylor died in 1850):
+ <ul><li>For the South: a tougher <b>Fugitive Slave Act</b>.</li>
+ <li>For the North: <b>California admitted free</b>; Texas–New Mexico boundary settled for New Mexico; <b>slave trade (not slavery) abolished in Washington, D.C.</b></li>
+ <li>The rest of the cession organized as <b>New Mexico and Utah territories</b> under <b>popular sovereignty</b> (Map 12.2).</li></ul></li>
+<li>The compromise again accepted the South's old demand: no Union without slavery.</li>
+<li><b>Nashville Convention (1850):</b> Deep South <b>"fire-eaters"</b> met to defend southern rights; Georgia Whig <b>Alexander Stephens</b> urged preparing arms. The compromise deflated it (second session tiny), but it set conditions: protect slavery where it exists and admit any territory with a proslavery constitution.</li>
+</ul><div class="tip"><b>Exam tips:</b> Trace the controversies over slavery's expansion in the Mexican Cession. Compare actions taken by courts and Congress to resolve slavery issues in the 1850s.</div></div>
+
+<div class="sec" id="c12-abol"><h3>An emerging political crisis, 1850–1858 · The abolitionist movement grows</h3>
+<div class="kq">Why did Democrats and Whigs fail to keep slavery in the territories from creating a sectional rift?</div><ul>
+<li>Religious leaders, businessmen and judges urged support for the compromise, but proslavery southerners plotted expansion (West, Caribbean, Mexico, Central America) and antislavery northerners rejected the compromise's legitimacy. Free soil became mainstream; the Whig Party fell apart; Irish and German immigration added a second upheaval.</li>
+<li><b>Fugitive Slave Act of 1850</b> (most controversial piece): special federal commissioners decided cases; an owner's sworn affidavit was proof; accused had <b>no jury trial and could not testify</b>; officials got <b>$10</b> for returning someone to slavery but only <b>$5</b> for freeing them; helpers faced prison and <b>$1,000 fines</b>.</li>
+<li>About <b>200</b> fugitives (and some free Black people) were seized. Seeing slave catchers in northern towns turned many northerners toward abolition.</li>
+<li><b>Resistance:</b> Boston abolitionists helped two people escape Georgia slave catchers (Oct 1850); a <b>Syracuse</b> crowd broke a fugitive out of a courthouse and got him to Canada; Douglass gave up nonviolence ("make half a dozen or more dead kidnappers"); <b>Christiana, PA (Sept 1851)</b>: 20 African Americans fought Maryland slave catchers, killing two; 36 Black and 4 white people were charged with treason, but a jury acquitted and charges were dropped.</li>
+<li><b>Uncle Tom's Cabin (1852)</b> by <b>Harriet Beecher Stowe</b>: showed whippings, sexual abuse, separated families, white Christian guilt. Sold <b>310,000</b> copies in the U.S. and twice that in Britain; plays and even a minstrel-style musical; characters Uncle Tom and Little Eva; she answered critics with <i>A Key to Uncle Tom's Cabin</i> (her evidence). The "Eliza's Flight" sheet music shows its appeal to domesticity.</li>
+<li><b>Personal liberty laws:</b> many northern states guaranteed jury trials to all residents, including accused fugitives (northern states' rights).</li>
+<li><b>Ableman v. Booth:</b> Wisconsin's supreme court (1857) said the Fugitive Slave Act was unconstitutional and denied federal review (a northern states'-rights stance). In <b>1859</b> Chief Justice <b>Roger Taney</b>'s unanimous Supreme Court upheld federal court supremacy and the act.</li>
+<li>Enforcement stayed hard: Black northerners fled to Canada or formed <b>vigilance committees</b>. Even in San Francisco, after an 1852 California law let southerners take enslaved people back, abolitionists helped; <b>Charlotte Gomez</b>, a Black woman, was arrested for rescuing a 9-year-old Yuki girl held in servitude.</li>
+</ul><div class="tip"><b>Exam tip:</b> Analyze why the Fugitive Slave Act characterizes the North–South divide in the 1850s.</div>
+<details class="ans"><summary>Skills question: How did the Fugitive Slave Act increase sectional conflict?</summary>It forced northerners to personally participate in slavery and put slave catchers on northern streets; its one-sided procedures looked like a "slave power" plot; it produced rescues, riots, personal liberty laws and Uncle Tom's Cabin; southerners in turn saw northern non-enforcement as a broken constitutional promise (a key grievance in secession).</details></div>
+
+<div class="sec" id="c12-pierce"><h3>Pierce and expansion</h3><ul>
+<li><b>Election of 1852:</b> Whigs ran war hero <b>Winfield Scott</b>. Southern Democrats wanted Calhoun's view (all territories open); northern Democrats (Cass, Douglas, Buchanan) favored popular sovereignty; the party chose <b>Franklin Pierce</b> (NH), friendly to the South. Whigs were squeezed between Free Soilers and Democrats; Pierce won big.</li>
+<li><b>Japan:</b> Japan had been isolated for centuries. <b>Commodore Matthew Perry</b> got the <b>Treaty of Kanagawa (1854)</b>, letting U.S. ships refuel at two ports (coaling stations for Pacific trade). Pierce refused Perry's push to annex Formosa (Taiwan). Trade began by 1858 with a U.S. consul in Edo (Tokyo). Image: Yokohama harbor prints, 1861.</li>
+<li><b>Gadsden Purchase (1853):</b> Pierce and Secretary of State <b>William Marcy</b> wanted more of Mexico but settled for a strip (now southern Arizona/New Mexico) so <b>James Gadsden</b> could build a southern transcontinental railroad, New Orleans to Los Angeles.</li>
+<li><b>Cuba:</b> Pierce threatened war with Spain and secretly backed <b>filibustering</b> (private military invasions). Mississippi planter <b>John Quitman</b> organized a 1853 expedition to take Cuba as slave territory; huge southern support.</li>
+<li><b>Ostend Manifesto (1854):</b> U.S. diplomats in Europe urged Pierce to seize Cuba by force. When exposed, Whigs, northern Democrats and Free Soilers denounced it as slave-power scheming; Pierce dropped Quitman.</li>
+<li><b>William Walker:</b> Tennessee-born failed forty-niner; tried Sonora (Mexico), then three Central American expeditions (1855–1860). In <b>1856</b> he and 300 men took over <b>Nicaragua</b> (with help from <b>Cornelius Vanderbilt</b>'s steamship line), legalized slavery, and got U.S. recognition. Overthrown; executed (apparently by Honduran forces) in <b>1860</b>. Confirmed northern fears of the slave power.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate foreign policy in the context of the slavery debate in the 1850s.</div>
+<details class="ans"><summary>Skills question: Which Pierce actions deepened fear of the "slave power," and why?</summary>Backing Cuba filibusters, the Ostend Manifesto, the Gadsden Purchase for a southern railroad, recognizing Walker's slave Nicaragua, and signing Kansas-Nebraska and backing the proslavery Lecompton legislature. Each seemed to use federal power to grow slavery's empire.</details></div>
+
+<div class="sec" id="c12-know"><h3>Immigrants and Know-Nothings</h3><ul>
+<li>Immigration soared in the 1840s–50s from northern Europe (England, Ireland, German states, Scandinavia), mostly outside the South (slave labor discouraged poor immigrants).</li>
+<li><b>Germans:</b> Protestants, Catholics and Jews; many skilled, came as families with savings; over half settled on farms or small towns. A radical minority, the <b>Forty-Eighters</b> fleeing the failed 1848 revolutions, brought socialist and antislavery ideas; Lincoln courted German "free soil" voters in Illinois.</li>
+<li><b>Irish Famine:</b> Ireland was a British colony; tenant farmers sent grain to England; the poorest ate mostly potatoes. <b>Potato blight (1845)</b>, near-total crop loss in 1846, little British aid: <b>An Gorta Mór</b>, "The Great Hunger." <b>1845–1851: over 1 million died</b>, over <b>1.5 million emigrated</b> (one-sixth of Ireland), mostly to the U.S.</li>
+<li>Earlier Irish (1820s–30s) were single male laborers; famine refugees came as families, young healthy adults. "Coffin ships": in 1853's cholera epidemic, 10% of Irish immigrants died at sea.</li>
+<li>Irish were over a third of all immigrants in the 1850s; too poor to buy land, they settled in cities (by 1860 a third lived in ten cities) as laborers, factory hands and domestic servants ("Bridgets"); some became shopkeepers, police, farmers; mutual aid groups; the Catholic Church became Irish-dominated.</li>
+<li><b>Chain migration:</b> settled immigrants saved and sent for family; 2.6 million more Irish came 1860–1910.</li>
+<li><b>Nativism</b> (hostility to immigrants): fear of tenements, wage cuts and strikebreaking; temperance reformers attacked Irish saloons and German beer gardens; anger at Germans keeping their language. <b>Anti-Catholicism was the biggest factor</b>: claims Catholics obeyed the pope, not their own judgment. One Republican linked "slavery and priestcraft." <i>The Awful Disclosures of Maria Monk</i> (1836), a debunked convent "exposé," kept circulating.</li>
+<li>1857 New York riot between the nativist <b>Bowery Boys</b> and Irish "Dead Rabbits" (they called themselves the Roach Guards); state militia restored order.</li>
+<li>Some Irish mobs attacked Black people, temperance parades and abolitionists; most Irish joined the <b>Democratic Party</b>, fueling charges of corrupt, clannish voting.</li>
+<li><b>Nativist politics:</b> <b>American Republican Party</b> won New York City in 1844 (temperance, anti-Catholic) and sought to delay naturalization. By 1850, local groups formed the <b>Order of the Star-Spangled Banner</b>; in 1851 the <b>American, or Know-Nothing, Party</b> (members said "I know nothing"). Goals: mobilize native-born Protestants against Catholic "alien menace," discourage immigration, <b>literacy tests</b> for voting. Drew former Whigs in the South and Whigs + Democrats in the North; many northern Know-Nothings were also antislavery.</li>
+<li><b>1854:</b> Know-Nothings won dozens of House seats and control of <b>Massachusetts and Pennsylvania</b>. They might have replaced the Whigs, until Kansas-Nebraska pushed slavery back to center stage.</li>
+</ul><div class="tip"><b>Exam tip:</b> Explain the causes of and reactions to German and Irish immigration.</div>
+<details class="ans"><summary>Skills question: How did religious intolerance feed nativism?</summary>Protestants cast Catholicism as authoritarian and un-republican, claiming Catholics would vote as the pope told them; lurid anti-convent literature spread; fights over reading the Protestant Bible in schools; it gave the Know-Nothings their core message.</details>
+<details class="ans"><summary>Skills question: Connections between the free soil and immigration debates?</summary>Both were about who controls the republic and its land and jobs: free soilers feared slaveholders, nativists feared Catholics; both claimed to protect native white Protestant workers; many voters held both views; Republicans later absorbed northern Know-Nothings, while immigrants (Irish) mostly went Democratic and Germans split.</details></div>
+
+<div class="sec" id="c12-kn"><h3>The West and the fate of the Union · Kansas-Nebraska and the Republicans</h3><ul>
+<li>Land north of 36°30′ in the Louisiana Purchase was closed to slavery by the Missouri Compromise, so southern senators had blocked organizing it; it stayed "Permanent Indian Territory."</li>
+<li><b>Kansas-Nebraska Act (1854):</b> Douglas wanted a transcontinental railroad from <b>Chicago</b>, which needed the Plains organized and Native rights extinguished. To get southern votes he <b>repealed the Missouri Compromise</b>, created <b>two territories</b> (Kansas next to slave Missouri, and Nebraska) and applied <b>popular sovereignty</b>. He knew it would "raise a hell of a storm." Passed the Senate easily, barely passed the House amid petitions.</li>
+<li><b>Republican Party (1854):</b> "anti-Nebraska" northern Democrats + ex-Whigs + Free Soilers. Textile magnate Amos Lawrence: went to bed a conservative Whig, woke up a "stark mad abolitionist." Many abolitionists refused to join (too moderate).</li>
+<li><b>Free labor ideology:</b> slavery degraded manual labor and lowered free wages; ideal society of independent farmers, artisans and proprietors with middle-class values (domesticity, faith, enterprise). Lincoln: "There is no permanent class of hired laborers among us" (ignoring real inequality).</li>
+<li><b>Bleeding Kansas:</b> Missouri senator <b>David Atchison</b> sent Missourians ("border ruffians") across to vote illegally; the <b>New England Emigrant Aid Society</b> sent free-soil settlers. In 1855 Pierce recognized the proslavery legislature at <b>Lecompton</b>; the free-soil majority refused to obey it.</li>
+<li><b>1856:</b> 700 proslavery men sacked the free-soil town of <b>Lawrence</b>. <b>John Brown</b> retaliated at <b>Pottawatomie</b>, murdering five proslavery settlers. Guerrilla war took nearly 200 lives. <b>Horace Greeley</b> coined "Bleeding Kansas." (Image: John Doy rescued from a Missouri jail by armed abolitionists, 1859.)</li>
+<li><b>Caning of Sumner (May 1856):</b> Senator <b>Charles Sumner</b>'s "Crime Against Kansas" speech insulted South Carolina senator Andrew Butler; Butler's cousin, Congressman <b>Preston Brooks</b>, beat Sumner unconscious with a cane on the Senate floor. Massachusetts re-elected disabled Sumner; Brooks resigned, was re-elected, and got replacement canes from admirers. Each side's reaction widened the divide.</li>
+</ul></div>
+
+<div class="sec" id="c12-buch"><h3>Buchanan's failed presidency</h3><ul>
+<li><b>Election of 1856:</b> Republicans ran <b>John C. Frémont</b> (free soiler, conqueror of California): ban slavery in all territories, denounce "those twin relics of barbarism, polygamy and slavery," subsidize transcontinental railroads. Republicans also courted Know-Nothings (anti-immigrant, high tariffs; "Anti-Slavery, Anti-Popery, Anti-Whiskey"). The American Party split: southern wing ran <b>Millard Fillmore</b>, northern wing backed Frémont. Democrats ran <b>James Buchanan</b> (PA), pro-southern; he won with 1.8 million votes (<b>45.3%</b>), <b>174 electoral votes</b>. Republicans replaced Whigs as the second party, but Frémont won zero southern votes.</li>
+<li><b>Dred Scott v. Sandford (1857):</b> Scott, enslaved, had lived about five years in free Illinois and Wisconsin Territory with his owner (an army surgeon) and sued for freedom. Buchanan secretly pressured two northern justices to side with the South. <b>7 of 9</b> said he was still a slave. Chief Justice <b>Roger B. Taney</b> (Maryland slaveowner):
+ <ol><li>Black people, free or enslaved, were <b>not citizens</b> and could not sue in federal court ("no rights which the white man was bound to respect").</li>
+ <li>The <b>Fifth Amendment</b> (no taking property without due process) means Congress <b>cannot ban slavery in territories</b>, so the Missouri Compromise and Northwest Ordinance bans were <b>unconstitutional</b>.</li>
+ <li>Territorial governments can't ban slavery either; only at statehood. This killed Republican policy and undercut popular sovereignty.</li></ol>
+ Republicans, led by Seward, called it a Taney–Buchanan conspiracy.</li>
+<li><b>Lecompton Constitution (1858):</b> Buchanan refused a fair vote on the proslavery constitution and urged admitting Kansas as a slave state. <b>Douglas broke with Buchanan</b>; Congress refused. Kansas entered free in <b>1861</b>. Buchanan also tried again to buy Cuba (Dec 1858).</li>
+<li><b>Mormon War (1857–58):</b> Mormons wanted a huge state of <b>Deseret</b>; Congress made smaller <b>Utah Territory</b> (1850) with <b>Brigham Young</b> as governor. Pressured over polygamy and Mormon defiance, Buchanan sent troops (partly to distract from slavery: an "Anti-Mormon Crusade"), then backed down, fearing forced abolition of polygamy would set a precedent for slavery, and pardoned those who accepted federal authority.</li>
+</ul><div class="tip"><b>Exam tips:</b> Identify why courts and Congress failed to settle slavery by the late 1850s. Compare Dred Scott (1857) with the Missouri Compromise (1820).</div>
+<details class="ans"><summary>Skills question: Why did northern Democratic presidents (Pierce, Buchanan) adopt pro-southern policies?</summary>The South was the Democrats' base and southerners dominated the party, Congress and the Court; holding the only national party together required pleasing the South; both were "doughfaces" sympathetic to the South and committed to states' rights and expansion.</details></div>
+
+<div class="sec" id="c12-lincoln"><h3>Abraham Lincoln and the Republican triumph, 1858–1860</h3>
+<div class="kq">Why did the Republican Party win national power in 1860?</div><ul>
+<li><b>Background:</b> born 1809 in Kentucky; moved to Indiana, Illinois; store clerk in New Salem (1831), debating society, read Shakespeare and law; bar 1837; Springfield; married <b>Mary Todd</b> (Kentucky banker's daughter) 1842; suffered depression.</li>
+<li><b>Whig politician:</b> admired Henry Clay; backed education, banks, canals, railroads. One term in Congress: voted for war funding but backed the Wilmot Proviso; proposed gradual, compensated emancipation in D.C.; favored <b>colonization</b> of freed Black people abroad. Then a railroad and manufacturing lawyer.</li>
+<li>Kansas-Nebraska brought him back as a Republican. He believed Congress could not touch slavery in states but called slavery a cancer that must not spread.</li>
+<li><b>Lincoln-Douglas Debates (1858 Senate race):</b> "House Divided" speech: "A house divided against itself cannot stand," the nation "cannot endure permanently half slave and half free." He warned the Court might next make Illinois a slave state. Seven debates; Douglas pushed white supremacy and accused Lincoln of "negro equality"; Lincoln said Black people deserved equal economic opportunity, not political equality. Lincoln asked how Douglas could accept Dred Scott and popular sovereignty at once; Douglas answered that settlers could keep slavery out by refusing to pass laws protecting it (the <b>Freeport Doctrine</b>), angering both sides. Democrats narrowly won the legislature, which re-elected Douglas. Lincoln gained a national reputation.</li>
+<li><b>The Union under siege:</b> Republicans won the House in 1858. Southern moderates (<b>Jefferson Davis</b>) demanded ironclad protection for slavery; <b>fire-eaters</b> (<b>Robert Barnwell Rhett</b> of SC, <b>William Lowndes Yancey</b> of AL) pushed secession. Secretary of War <b>John B. Floyd</b> quietly sold 10,000 federal muskets to South Carolina. Seward called the struggle an <b>"irrepressible conflict."</b></li>
+<li><b>John Brown's raid on Harpers Ferry (Oct 1859):</b> 18 Black and white men seized the federal arsenal in Virginia to arm a slave rebellion. Failed; Brown captured, tried, hanged; a powerful martyr (gallows speech on the New Testament). Southerners were outraged that the <b>"Secret Six"</b> abolitionists funded him and northern church bells tolled at his death. Wendell Phillips: "The lesson of the hour is insurrection." Republicans condemned Brown, but Democrats blamed Republican doctrines.</li>
+</ul><div class="tip"><b>Exam tip:</b> Explain the end of the Second Party System and the rise of regional parties in the 1850s.</div>
+<details class="ans"><summary>Skills question: Why did Lincoln say the nation could no longer endure "half slave and half free"?</summary>Kansas-Nebraska and Dred Scott had destroyed every geographic limit on slavery, so there was no stable line left; the next step might nationalize slavery; slavery and free labor were incompatible systems competing for the West and the federal government.</details></div>
+
+<div class="sec" id="c12-1860"><h3>The Election of 1860</h3><ul>
+<li><b>Democrats split</b> (Charleston convention, April 1860): northern Democrats rejected Jefferson Davis's demand for federal protection of slavery in territories; eight southern delegations walked out. Northern Democrats nominated <b>Stephen Douglas</b>; southern Democrats nominated sitting VP <b>John C. Breckinridge</b> (KY). The last national party split in half.</li>
+<li><b>Constitutional Union Party:</b> <b>John Bell</b> (Union, avoid the slavery issue).</li>
+<li><b>Republicans:</b> chose <b>Lincoln</b> over better-known Seward and Chase because he was more moderate and had a humble, egalitarian image; platform was free soil but not racial equality ("Missouri for white men"). Wide Awake clubs: "Free Speech, Free Soil, Free Men."</li>
+<li><b>Results:</b> Lincoln not even on the ballot in the Deep South; under 1% of the southern vote and only about <b>40%</b> nationally, but he won every free state except part of New Jersey: <b>180 of 303 electoral votes</b>, a majority. Breckinridge 72 (Deep South + Delaware, Maryland, North Carolina). Douglas about 30% of the popular vote but few electoral votes (your book gives Douglas and Bell 51 combined: Bell 39, Douglas 12). Lincoln narrowly won California and Oregon.</li>
+<li><b>Map 12.3 realignment:</b> in 1848 both parties won votes everywhere; by 1860 a <b>sectional party system</b> emerged that lasted about 70 years: Democrats dominate the South; Republicans the Northeast, Midwest, Far West.</li>
+<li>Southern panic: plantation mistress Keziah Brevard ("Lord save us"); Taney recalled the Haitian Revolution; fear Republicans would end the interstate slave trade.</li>
+<li>Visual: cartoon of Lincoln at bat with a rail labeled "Equal Rights and Free Territory" against Bell, Douglas and Breckinridge.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate the election of 1860's role in regional divisions leading to war.</div>
+<details class="ans"><summary>Skills question: How did the collapse of the Second Party System lead to Lincoln's win?</summary>The Whigs died over slavery, leaving Democrats as the only national party; when Democrats split North/South in 1860 the anti-Republican vote divided three ways, so a purely northern party could win the Electoral College with 40% of the vote.</details></div>
+
+<div class="sec" id="c12-sec"><h3>Secession winter, 1860–1861</h3>
+<div class="kq">After South Carolina's secession, why were Unionists and Confederates unable to avoid war?</div><ul>
+<li><b>South Carolina</b> (home of Calhoun and nullification) seceded unanimously on <b>December 20, 1860</b>.</li>
+<li>By Feb 1, 1861: <b>Mississippi, Florida, Alabama</b> (over a third of delegates opposed), <b>Georgia</b> (governor claimed 57%; returns never released; may have been closer or even lost), <b>Louisiana, Texas</b> (Unionist governor <b>Sam Houston</b> ousted after warning the North would win).</li>
+<li><b>Confederate States of America</b> formed at <b>Montgomery, Alabama</b>, February 1861: <b>Jefferson Davis</b> president, <b>Alexander Stephens</b> vice president. (Image: Alabama secession flag with Liberty holding a one-star flag.)</li>
+<li>Upper South (Virginia, North Carolina, Tennessee, Arkansas) and border states (Maryland, Delaware, Kentucky, Missouri) hesitated: fewer slaves, non-slaveholding upcountry farmers, and the war would be fought on their land.</li>
+<li><b>Buchanan:</b> said secession was illegal but that the federal government could not force states back; would not use the navy to supply <b>Fort Sumter</b> in Charleston Harbor.</li>
+<li><b>Crittenden Compromise</b> (Senator <b>John J. Crittenden</b>, KY): (1) a constitutional amendment protecting slavery in states where it existed (Congress approved); (2) extend <b>36°30′</b> to California, slavery allowed south of it, including land "hereafter acquired." Lincoln ordered Republicans to reject part 2: "On the territorial question, I am inflexible," fearing more filibustering. Compromises worked in 1787, 1820, 1850; not in 1861.</li>
+<li><b>Lincoln's first inaugural (March 1861):</b> would not touch slavery where it existed but would block expansion; the Union is <b>"perpetual,"</b> secession illegal; he would "hold, occupy, and possess" federal property and collect duties; force if needed (like Jackson in the nullification crisis).</li>
+<li><b>Fort Sumter:</b> Lincoln sent an unarmed supply ship; Confederates fired <b>April 12, 1861</b> (fire-eater <b>Edmund Ruffin</b> supposedly fired first); surrender April 14; <b>April 15</b> Lincoln called <b>75,000 militia for 90 days</b>.</li>
+<li>North responded with enthusiasm (Ohio sent 20 regiments instead of 13); Douglas: "There can be no neutrals in this war, only patriots or traitors."</li>
+<li>Upper South/border states mattered: two-thirds of whites in slave states, three-fourths of their industry, over half their food, top officers like <b>Robert E. Lee</b>; Kentucky's 500-mile Ohio River border; Maryland surrounds D.C. on three sides.</li>
+<li><b>Virginia</b> seceded <b>April 17, 1861 (88–55)</b>, with opposition in the northwest's non-slaveholding counties. <b>Lee</b> refused Scott's offer of Union command. <b>Arkansas, Tennessee, North Carolina</b> followed: 11 states.</li>
+<li><b>Cornerstone Speech (March 1861):</b> VP Stephens said the Confederacy's "corner-stone rests upon the great truth that the negro is not equal to the white man," the opposite of the founders' view of slavery as wrong.</li>
+<li>Expectations: many thought the South would back down; southerners believed <b>"King Cotton"</b> would bring British and French aid and that Yankees were cowards. <b>William Tecumseh Sherman</b> said 75,000 men was like fighting a house fire with a "squirt-gun." Enslaved <b>Dora Franks</b> overheard her owners' fear and began praying for freedom.</li>
+</ul><div class="tip"><b>Exam tips:</b> Trace the debates and actions that led to secession before Lincoln's inauguration. Know the different arguments for war in the North and South.</div>
+<details class="ans"><summary>Skills question: Why did Virginia, North Carolina, Arkansas and Tennessee change their minds?</summary>Fort Sumter and Lincoln's April 15 call for troops forced them to choose sides; they refused to supply soldiers to "coerce" fellow slave states; slavery and southern identity outweighed Unionism once war was certain.</details></div>
+
+<div class="sec"><h3>Firsthand accounts: To secede or not to secede?</h3><div class="two">
+<div class="box"><h4>Alexander Stuart (Virginia Whig, Unionist)</h4>Secession began in New England (Hartford Convention, War of 1812) and contradicts our system; North and South complement each other economically; current hostility is the work of "designing men" Washington warned about; leaving the Union would bring the Canadian border (escape) to Virginia, risk bloody emancipation, wreck property values. Stay and fight for rights inside the Union.</div>
+<div class="box"><h4>Alexander Stephens (Georgia Unionist, Dec 1860)</h4>Don't break the Constitution because Lincoln <i>might</i>; Lincoln is checked by Congress (Democrats would control the House and Senate); the South is prosperous; first list grievances (fugitive slaves, territories) and give the North a chance to fix them. Then went with Georgia and became Confederate VP.</div>
+<div class="box"><h4>William Harris (Mississippi secession commissioner)</h4>Speaking to Georgia: the founders made a white man's government; "Black Republican" rule means racial equality; the North nullifies fugitive slave laws; Mississippi would rather perish than accept equality, so secession is inevitable.</div>
+</div><p class="lead">Takeaway: all three were wealthy slaveholders; the difference was strategy (protect slavery in or out of the Union), and the secessionists openly put slavery and white supremacy first.</p></div>
+
+<div class="sec"><h3>Chapter 12 summary in one paragraph</h3><p style="max-width:78ch">The Mexican War's land triggered fights over slavery in the territories. The Compromise of 1850 tried to satisfy everyone, but the Fugitive Slave Act made things worse. Gold rush California boomed while Mexicans were pushed out and Native peoples were nearly destroyed. Free soilers wanted the West for white families; abolitionists warned of a slave-power conspiracy as southerners eyed Cuba; some southerners talked secession. Kansas-Nebraska's popular sovereignty led to violence and the Republican Party. Nativism almost replaced slavery as the main issue, but by 1856 Republicans were the main northern party. In 1860 Democrats split, Lincoln won a four-way race, South Carolina and the Deep South seceded, Fort Sumter was attacked, and four Upper South states joined them.</p>
+<label class="done"><input type="checkbox" data-done="ch12"> I've reviewed Chapter 12</label></div>
+</div></section>
+
+<section class="band notes chap" id="ch13"><div class="wrap">
+<h2>Chapter 13 · Bloody Ground: The Civil War, 1861–1865</h2>
+<div class="kq"><b>Learning focus:</b> Why and how did the Union win the Civil War?</div>
+
+<div class="sec"><h3>Opening: the burning of Columbia (Feb 1865)</h3><ul>
+<li>Sherman's army reached South Carolina's capital, where secession had been voted. Confederates abandoned it; looting began; soldiers found 120 barrels of whiskey; a regiment "revoked" secession in the capitol; burning cotton bales spread fire; freed people cheered ("God bless you"); a freed woman named her son Liberty Sherman.</li>
+<li>Provost marshal <b>Jeremiah Jenkins</b>: southern women "kept the war alive," so making them suffer would subdue the men.</li>
+<li>Point: both sides expected a short war; it became long, total, killed hundreds of thousands, destroyed the Confederacy and ended slavery. Lincoln called the results "fundamental and astounding."</li>
+</ul></div>
+
+<div class="sec"><h3>War begins, 1861–1862 · Early expectations</h3>
+<div class="kq">What early political and military strategies did each side adopt, and which were most successful?</div><ul>
+<li>Southern leaders counted on <b>King Cotton</b>, slavery as a war asset, and the belief that southern soldiers were braver than northern immigrants and city workers ("mongrel hordes").</li>
+<li><b>Why men enlisted:</b> patriotism, duty, social pressure ("Soldier's Wife or Die an Old Maid"); southerners also had a strong military tradition and honor culture and fought to protect home and slavery against abolitionists.</li>
+<li><b>Jefferson Davis</b> compared the Confederacy to the Patriots of 1776: the "sacred right of self-government," which included slaveholding. Southerners feared Republican-inspired slave revolts and "amalgamation" (sex between Black men and white women), ignoring masters' abuse of enslaved women.</li>
+<li><b>Lincoln's July 4, 1861 message:</b> secession attacked representative government; the question was whether a constitutional republic could hold together against a domestic enemy, in a world still run by monarchies.</li>
+<li>Image: 57th Georgia officers with an enslaved cook: thousands of enslaved men served Confederate armies as laborers; some used it to escape.</li>
+</ul><div class="tip"><b>Exam tip:</b> Note the South's early advantages and their impact from April 1861 to July 1863.</div></div>
+
+<div class="sec"><h3>Campaigns East and West</h3><ul>
+<li><b>Confederate advantages:</b> fighting on <b>defense</b> (only needed to survive); 9 million people (one-third enslaved, producing food and cotton); cotton sales to buy supplies; expected Britain and France (textile industries) to intervene.</li>
+<li><b>Trent Affair (Nov 1861):</b> a U.S. captain seized two Confederate diplomats from a British ship; near war with Britain until Lincoln released them.</li>
+<li><b>Union strategy:</b> General <b>Winfield Scott</b>'s plan of economic pressure plus a <b>naval blockade</b> of southern ports (the "Anaconda Plan"); 260+ ships by early 1862. Lincoln added aggressive invasion to restore the Union faster.</li>
+<li><b>First Battle of Bull Run / Manassas (July 21, 1861):</b> <b>Irvin McDowell</b> (30,000) attacked <b>P. G. T. Beauregard</b> (20,000) 30 miles from Washington; Confederate counterattack with the "rebel yell" sent Union troops and picnicking civilians fleeing. Showed the rebellion's strength.</li>
+<li>Lincoln replaced McDowell with <b>George McClellan</b>, raised a million three-year men, the <b>Army of the Potomac</b>.</li>
+<li><b>Peninsula Campaign (March–June 1862):</b> McClellan shipped 100,000 troops to the peninsula between the York and James rivers, then advanced too slowly. <b>Stonewall Jackson</b>'s Shenandoah Valley campaign threatened Washington, so Lincoln pulled 30,000 troops back. Jackson joined <b>Robert E. Lee</b>; the Seven Days battles (late June) cost Confederates 20,000 casualties vs. Union 10,000, but McClellan didn't exploit it; Lincoln ordered withdrawal. Richmond safe.</li>
+<li>Map 13.1: most eastern battles were in the 125 miles between Washington and Richmond; winners were often too bloodied or timid to follow up; no fighting in winter.</li>
+</ul></div>
+
+<div class="sec"><h3>Border wars</h3><ul>
+<li>Lincoln's second goal: keep the <b>border slave states</b>.</li>
+<li><b>West Virginia:</b> McClellan secured northwestern Virginia (railroad to the Ohio Valley); Unionist voters chose to break away (Oct 1861); became a state in <b>1863</b>. Delaware stayed Union.</li>
+<li><b>Maryland:</b> a pro-Confederate mob attacked Massachusetts troops in <b>Baltimore (April 1861)</b>: 3 soldiers and 9 civilians killed. After secessionists cut bridges and telegraph lines, Lincoln occupied the state and arrested suspected Confederate sympathizers including legislators (released Nov 1861).</li>
+<li><b>Habeas corpus suspension:</b> critics cited Article I, Section 9 ("shall not be suspended"); Lincoln cited the rest ("unless when in Cases of Rebellion or Invasion the public Safety may require it"). He kept suspending it throughout the war; parties fought over it.</li>
+<li><b>Kentucky:</b> evenly split; Lincoln let trade with the South continue until Unionists took the state government (Aug 1861); the Confederacy then invaded (Sept); <b>Ulysses S. Grant</b>'s Illinois volunteers drove them out; opinion swung Union. Lincoln kept Delaware, Maryland, Kentucky and northwestern Virginia.</li>
+<li><b>The West:</b> suspicion among Utah Mormons (Republicans attacked polygamy) and Californians (nearly 40% southern-born); in <b>Indian Territory</b> (Oklahoma), many slaveholding <b>Choctaws, Chickasaws and Cherokees</b> sided with the Confederacy hoping for more autonomy; Cherokee <b>Stand Watie</b> became the highest-ranking Native officer.</li>
+<li><b>New Mexico Campaign:</b> 3,500 Texans took Albuquerque and Santa Fe (fall 1861) aiming at Colorado gold, Nevada's Comstock silver, even San Francisco; stopped at the <b>Battle of Glorieta Pass (March 1862)</b>. Union held the Far West. Some victors (Colorado volunteers) later committed the <b>Sand Creek massacre</b> of Cheyennes.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate the goals and impact of expanded executive power during the war.</div></div>
+
+<div class="sec"><h3>The struggle to control the Mississippi</h3><ul>
+<li><b>Forts Henry and Donelson (Feb 1862):</b> Grant used <b>ironclad riverboats</b> to take Fort Henry (Tennessee River) and Fort Donelson (Cumberland River).</li>
+<li><b>Shiloh (April 6–7, 1862):</b> <b>Albert Sidney Johnston</b> and Beauregard surprised Grant near a log church in Tennessee; Grant held and forced retreat. <b>20,000</b> killed or wounded, more than most earlier battles combined; Ambrose Bierce described wounded men burned to death. Ended the romance of war; Grant concluded only "complete conquest" would save the Union.</li>
+<li><b>Missouri:</b> German American militia (antislavery) beat the pro-Confederate governor's force (July 1861); Union victory at <b>Pea Ridge, Arkansas (March 1862)</b> kept Missouri in the Union, though guerrilla war continued.</li>
+<li><b>New Orleans (1862):</b> naval forces under <b>David G. Farragut</b> took the South's largest city and financial center, plus 1,500 plantations and 50,000 enslaved people; planters had to pay wages; slavery there was "forever destroyed."</li>
+<li>Image: Union gunboats bombarding Island No. 10 (April 1862). By July 1863 the Union controlled the whole Mississippi. The Confederacy built gunboats and even a small submarine.</li>
+</ul><details class="ans"><summary>Skills question: What did early actions reveal about each side's strategic goals?</summary>Union: blockade, take Richmond, hold border states, control rivers and railroads to split the South. Confederacy: defend territory, win foreign recognition through cotton, strike north (Lee) to break northern will, and expand west for resources.</details></div>
+
+<div class="sec"><h3>Antietam and its consequences</h3><ul>
+<li>Lee beat Union troops at <b>Second Bull Run (Aug 1862)</b> and invaded Maryland. He split his army (Jackson to Harpers Ferry); a copy of <b>Lee's orders</b> fell into McClellan's hands, but McClellan delayed.</li>
+<li><b>Antietam (Sharpsburg, MD), September 17, 1862:</b> Lee outnumbered 87,000 to 50,000; held until Jackson arrived; "Bloody Lane" (a sunken road) filled with bodies. <b>Bloodiest single day in U.S. military history</b>: about 4,800 dead and 18,500 wounded (3,000 of whom soon died); compare 6,000 U.S. casualties on D-Day. McClellan let Lee retreat.</li>
+<li>Photos by <b>Alexander Gardner</b>, exhibited by <b>Mathew Brady</b> in New York, shocked civilians by showing real dead.</li>
+<li>Lincoln called it a victory publicly but fired McClellan for not pursuing Lee, and began building the legal path to ending slavery.</li>
+</ul></div>
+
+<div class="sec"><h3>Calls for emancipation · Contrabands · Radical Republicans</h3><ul>
+<li>Douglass: "Arrest that hoe in the hands of the Negro, and you smite the rebellion": emancipation as military strategy.</li>
+<li><b>Contrabands:</b> in <b>May 1861</b> three self-emancipated men reached General <b>Benjamin Butler</b>'s camp in Virginia; he called them <b>"contraband of war"</b> (enemy property) and kept them. Soon thousands followed Union armies (about 200 a day near Fredericksburg); camps were crowded and deadly (Harriet Jacobs reported smallpox, dysentery). About <b>400,000</b> refugees by war's end.</li>
+<li><b>First Confiscation Act (Aug 1861):</b> could seize any property, including enslaved people, used to support the rebellion.</li>
+<li><b>Radical Republicans</b> (Treasury Secretary <b>Salmon Chase</b>, Senator <b>Charles Sumner</b>, Rep. <b>Thaddeus Stevens</b>) used war laws to destroy slavery: <b>April 1862</b> compensated emancipation in D.C.; <b>June 1862</b> slavery banned in the territories (the Wilmot Proviso finally enacted); <b>July 1862 Second Confiscation Act</b>: enslaved people reaching Union lines or captured were "forever free."</li>
+</ul><div class="tip"><b>Exam tip:</b> Know the shift in war aims from preserving the Union to emancipation.</div></div>
+
+<div class="sec"><h3>The Emancipation Proclamation</h3><ul>
+<li>Lincoln first rejected emancipation as a war aim and <b>revoked General John C. Frémont's</b> order freeing Missouri Confederates' slaves (Aug 1861). Pressure from Radicals and from refugees changed him; he secretly drafted a proclamation in <b>July 1862</b>.</li>
+<li><b>Letter to Horace Greeley (Aug 22, 1862):</b> "If I could save the Union without freeing any slave I would do it, and if I could save it by freeing all the slaves I would do it." Reassured whites while preparing them for emancipation.</li>
+<li>Seward advised waiting for a victory so it wouldn't look desperate. After Antietam, the <b>preliminary proclamation (Sept 22, 1862)</b>: slavery would end on <b>January 1, 1863</b> in any state still in rebellion. None returned.</li>
+<li>Legal basis: the president's <b>war power as commander in chief</b>.</li>
+<li><b>Limits:</b> did not apply to loyal border states (Maryland, Missouri, Kentucky, Delaware) or Union-occupied areas (western and central Tennessee, western Virginia, southern Louisiana). It freed no one the day it took effect, but Union armies became agents of freedom as they advanced. Wendell Phillips: it pushed slavery to "the edge of Niagara."</li>
+<li><b>Sea Islands (Port Royal), SC:</b> abolitionists opened schools for freedpeople and recruited the <b>First South Carolina Regiment (Colored)</b>.</li>
+<li><b>Diplomacy:</b> made the war about slavery vs. freedom, so <b>Britain and France</b> (whose publics opposed slavery) did not recognize the Confederacy. Britain did treat it as a "belligerent" (could borrow and buy weapons). King Cotton failed: British mills had stockpiles and new cotton from <b>Egypt and India</b>.</li>
+<li>Davis called it the "most execrable measure" in history. In the <b>1862 midterms</b>, Democrats attacked emancipation as unconstitutional and a job threat; they gained 34 House seats and won New York's governorship (<b>Horatio Seymour</b>), but Republicans kept a 25-seat House majority and gained 5 Senate seats.</li>
+<li>Lincoln signed it Jan 1, 1863, calling it "an act of justice": "If my name ever goes into history it will be for this act."</li>
+<li><b>Fredericksburg (Dec 1862):</b> <b>Ambrose Burnside</b> (bold but incompetent) lost badly attacking entrenched Confederates; replaced by <b>Joseph "Fighting Joe" Hooker</b>. East was a stalemate at the end of 1862.</li>
+</ul><details class="ans"><summary>Skills question: How did the Proclamation reframe the war and affect diplomacy?</summary>It turned a war for Union into a war for Union and freedom, allowed Black enlistment, drained the Confederacy's labor force, and made European recognition of a slaveholding nation politically impossible.</details>
+<details class="ans"><summary>Skills question: Name five people/groups who brought about emancipation.</summary>Enslaved people who fled to Union lines (contrabands); General Benjamin Butler; Radical Republicans (Sumner, Stevens, Chase) in Congress; abolitionists like Frederick Douglass and Wendell Phillips; Abraham Lincoln (and Seward on timing); Union soldiers and generals whose advance enforced it.</details></div>
+
+<div class="sec"><h3>Toward "hard war," 1863 · Northern economy and Republican policy</h3>
+<div class="kq">Why and how did transformations in the war effort during 1863 give the Union the upper hand?</div><ul>
+<li>Grant after Shiloh: gave up any idea of saving the Union except by complete conquest. Both governments centralized, both drafted, and the Union added Black soldiers. The war became ruthless and systematic, and the North's population, railroads and industry became decisive.</li>
+<li><b>Union advantages:</b> double the population; railroads (by 1860 the main carriers of midwestern grain east and manufactures west, funded by Boston, New York and London capital; canals had carried twice the tonnage as late as 1852). Image: a 780-foot Union trestle bridge; Joseph Johnston said no army like Sherman's had existed since Julius Caesar.</li>
+<li><b>Farm technology:</b> <b>John Deere</b> steel plow factory (Moline, IL, after 1847) cut prairie sod; <b>McCormick</b> and Hussey reapers harvested 12 acres a day vs. 2 by hand. Women could run farms while men fought; food supply held.</li>
+<li><b>Republican program:</b> tariffs averaging nearly <b>40%</b> (protect industry); <b>Homestead Act (1862)</b> free land; national banks; transcontinental railroad.</li>
+<li>Meatpacking: Union soldiers ate half a billion pounds of meat; <b>Chicago</b> passed Cincinnati as meatpacking capital by 1862 (<b>Philip Armour</b>).</li>
+<li><b>War finance:</b> federal spending from <b>$63 million (1860) to $865 million (1864)</b>. Taxes (tariffs, alcohol and tobacco duties, corporate, inheritance and the first <b>income tax</b> on the wealthy) paid about <b>20%</b>; <b>bonds</b> about <b>65%</b> (<b>National Banking Acts of 1863 and 1864</b> made banks buy them; <b>Jay Cooke</b> sold them to a million families with 2,500 agents: war bonds as patriotism); <b>printing money</b> about <b>15%</b>: <b>Legal Tender Act (1862)</b> authorized $150 million in <b>greenbacks</b> (not backed by specie, but limited, so little inflation).</li>
+<li>Henry Adams saw "power taking shape" in Washington. Long-term: huge concentrations of capital (meatpacking, steel, coal, railroads, textiles, shoes) set up Gilded Age conflicts.</li>
+</ul><div class="tip"><b>Exam tip:</b> Recognize a powerful federal government generating resources for victory as a key pattern.</div>
+<details class="ans"><summary>Skills question: How did wartime Republican policy redefine the federal government?</summary>It took on a permanent active role in the economy: protective tariffs, national banking and currency, income tax, land grants, railroad subsidies, conscription, and later federal protection of rights. Much bigger and more centralized than the antebellum government.</details></div>
+
+<div class="sec"><h3>Confederate policies and conflicts</h3><ul>
+<li>Despite states' rights ideals, the <b>Davis</b> government built and ran shipyards, armories, foundries and textile mills; seized food and raw materials; set prices; <b>impressed</b> enslaved men for fortifications; controlled foreign trade.</li>
+<li>The planter-dominated Confederate Congress refused to tax cotton exports or slaves: taxes covered <b>under 10%</b> of costs, borrowing about <b>30%</b>, and printing money about <b>60%</b>, causing prices to rise to <b>92 times</b> their 1861 level by 1865.</li>
+<li>Planters resisted lending slaves (they might escape): "more ready to contribute his sons than his slaves."</li>
+<li><b>One-tenth tax (April 1863):</b> farmers gave a tenth of crops and livestock to the government; poor soldiers' families starved; women petitioned as "S.W." (Soldiers' Wives): "The rich is all at home making great fortunes."</li>
+<li><b>Bread riots</b> in a dozen-plus cities (Richmond women broke into bakeries crying "our children are starving"; Alabama women seized government grain). Soldiers seized goods; IOUs worthless.</li>
+<li>Still strong in 1863: British <b>Enfield rifles</b>, 100,000 guns captured at Harpers Ferry, industry in Virginia, NC, Tennessee; Richmond's <b>Tredegar Iron Works</b>.</li>
+</ul><div class="tip"><b>Exam tip:</b> Explain how a politically weak Confederacy undermined its own war effort.</div>
+<details class="ans"><summary>Skills question: How did civilians' experiences of their governments differ?</summary>Union civilians mostly met incentives (bonds, bounties, contracts) and a working economy with mild inflation; Confederate civilians faced impressment, the tithe, 9,000% inflation, shortages and hunger, with burdens falling hardest on the poor while planters were protected.</details></div>
+
+<div class="sec"><h3>Conscription</h3><ul>
+<li><b>Confederate draft, April 1862</b> (after Shiloh): the <b>first legally binding draft in American history</b>. Men 18–35 for three years; soldiers kept for the duration; raised to 45 after Antietam (Sept 1862).</li>
+<li>Loopholes: <b>substitutes</b> (price hit $300 in gold, three times a skilled worker's yearly wage; ended 1864) and the <b>twenty-Negro rule</b> (one white man exempt per plantation with 20+ slaves, to control the enslaved). Poor whites: a <b>"rich man's war and a poor man's fight."</b></li>
+<li>Governors <b>Joseph Brown</b> (GA) and <b>Zebulon Vance</b> (NC) ignored Davis's draft calls; state judges freed draftees with habeas writs until the Confederate Congress overrode them. Deserter havens like <b>Jones County, MS</b> and Appalachia became an internal civil war.</li>
+<li><b>Union draft, Enrollment Act (March 1863):</b> also allowed substitutes or a commutation fee. Some Irish and German immigrants refused; Democrats said Lincoln was drafting poor whites to free Black people who would take their jobs.</li>
+<li><b>New York City Draft Riots (July 1863):</b> five days; working-class (largely Irish) rioters burned draft offices, attacked Republicans and police, lynched about a dozen African Americans, burned the <b>Colored Orphan Asylum</b>; troops fresh from Gettysburg killed over 100 rioters.</li>
+<li>Lincoln imprisoned about <b>15,000</b> suspected southern sympathizers without trial and used military courts for civilians who discouraged enlistment. Most Union recruiting used incentives: <b>Militia Act (1862)</b> quotas and bounties up to $600; nearly a million men signed up.</li>
+</ul><details class="ans"><summary>Skills question: Why was conscription so controversial on both sides?</summary>It was unprecedented federal (or Confederate) power over individuals; loopholes for the rich (substitutes, commutation, twenty-Negro rule) made it a class issue; in the South it clashed with states' rights; in the North it mixed with racism and opposition to emancipation.</details></div>
+
+<div class="sec"><h3>The impact of emancipation · Black soldiers</h3><ul>
+<li>Douglass: let the Black man get "an eagle on his button, and a musket on his shoulder" and no one can deny his right to citizenship. Many white soldiers and generals at first refused to serve with Black troops.</li>
+<li>The Proclamation invited Black men into the army. The <b>54th Massachusetts</b>' costly assault on <b>Fort Wagner, SC (1863)</b> proved their courage. Triple impact: strengthened Union armies, demoralized white southerners, took labor from the Confederacy.</li>
+<li><b>Discrimination:</b> paid <b>$10 vs. $13</b> a month at first; segregated units under white officers; higher death rates (mostly disease). Still, <b>over 180,000</b> served by 1865. "Bottom rail on top dis time"; a mistress protested "we called him Bob" on seeing her former slave as a corporal.</li>
+<li>Lincoln believed the Union could not win without Black troops.</li>
+<li>Confederates threatened to enslave or execute Black prisoners and their officers; Col. <b>Thomas Wentworth Higginson</b> (First SC) said his men fought "with ropes round their necks."</li>
+<li><b>Fort Pillow, TN (April 1864):</b> <b>Nathan Bedford Forrest</b>'s cavalry (Forrest later led the KKK) killed Black soldiers trying to surrender. "Remember Fort Pillow."</li>
+<li><b>Prisoner exchanges suspended</b> because the Confederacy wouldn't exchange Black soldiers; camps overflowed. <b>Andersonville, GA</b>: over 13,000 of 45,000 Union prisoners died. Lee: "negroes belonging to our citizens" can't be exchanged; Grant: all soldiers get soldiers' rights.</li>
+<li><b>Lieber Code (April 1863):</b> by German immigrant law professor <b>Francis Lieber</b>. The law of nations doesn't recognize slavery or color, so escaped slaves are free and Black soldiers must be treated like whites; broad "military necessity" (anything that hastens surrender) but protections for prisoners, no torture, no suffering for revenge. Basis for the later <b>Geneva Conventions</b>.</li>
+</ul><div class="tip"><b>Exam tip:</b> Know the role of African American troops in Union victory.</div></div>
+
+<div class="sec"><h3>Citizens and the work of war</h3><ul>
+<li>A "people's war": the urban, school-and-press-rich North mobilized civilians far more.</li>
+<li><b>U.S. Sanitary Commission (1861):</b> founded by prominent New Yorkers, recognized and funded by Congress; men were paid agents but <b>200,000+ women</b> volunteered through 7,000 local auxiliaries; supplied clothing, food, medical care; recruited nurses and doctors; got the army to dig <b>latrines</b>.</li>
+<li><b>Disease</b> killed about <b>250,000</b> Union soldiers, nearly twice the <b>135,000</b> killed in combat (dysentery, typhoid, malaria, measles, mumps); rural soldiers suffered most. <b>Ambulance corps</b> (1864) and triage cut deaths of wounded from about 25% (1861) to 10% (1864).</li>
+<li>Confederate medicine was poorly organized; <b>scurvy</b>; nurse <b>Kate Cumming</b>'s diary of hospital horrors.</li>
+<li><b>Women:</b> freedmen's aid societies (Harriet Tubman, Sojourner Truth); <b>Woman's Loyal National League (1863)</b>, women's rights activists hoping service would win the vote; women became federal clerks (Treasury), the first women hired by the U.S. government; southern women ran the Confederate postal service; women ran farms, schools, hospitals, factories.</li>
+<li><b>Allegheny Arsenal explosion (Pittsburgh, Sept 17, 1862, same day as Antietam):</b> 78 dead, mostly Irish immigrant women making cartridges.</li>
+<li>About 500+ women disguised themselves as soldiers; spies like <b>Sarah Emma Edmonds</b> (exaggerated memoir); dime novels. <b>Clara Barton</b> (later founded the American Red Cross): the war put women "fifty years in advance."</li>
+<li><b>Guerrilla war</b> in Missouri, Tennessee, North Carolina: <b>William Quantrill</b>'s raiders. After women relatives of his men died in a Union jail collapse, Quantrill burned <b>Lawrence, Kansas (1863)</b> and killed 183 men and boys; the Union evacuated 10,000 people from four Missouri border counties.</li>
+<li><b>Cult of mourning:</b> embalming with zinc chloride (birth of the funeral industry), military cemeteries in rows, black dresses, mourning jewelry and stationery.</li>
+</ul><div class="tip"><b>Exam tip:</b> Recognize war's impact on the role of women as a key pattern.</div>
+<details class="ans"><summary>Skills question: How did each side mobilize its population, and how effectively?</summary>Union: voluntary associations (Sanitary Commission), bond drives, bounties, a draft, women's paid and volunteer work, Black enlistment. Very effective. Confederacy: draft, impressment, tax-in-kind, women's relief societies; class resentment, desertion and bread riots undermined it.</details></div>
+
+<div class="sec"><h3>Thinking like a historian: military deaths and lives saved</h3><ul>
+<li>Over <b>620,000</b> soldiers died (360,000 Union, 260,000 Confederate), about 20% of those who served; historians now estimate <b>750,000+</b> total deaths, partly because of uncounted civilians. Union death rate was under half that of British and French troops in the Crimean War.</li>
+<li><b>Tipler's report (1862)</b>: Army of the Potomac healthy, little chronic dysentery.</li>
+<li><b>Minié ball</b> (soft lead bullet, inventor Claude-Étienne Minié) fired by rifled muskets caused 90% of battle casualties; accurate to <b>300 yards</b> (triple old muskets), giving defenders a huge edge, but generals kept using old frontal charges.</li>
+<li>Dr. Reed Bontecou photographed wounds (e.g., Pvt. Ludwig Kohn, Gettysburg) to teach treatment.</li>
+<li><b>Amputations</b>: Union 29,980; Confederate about 28,000; 73% of Union amputees survived. Infection (gangrene) killed most with gut wounds; Dr. William Keen's mortality figures (hip joint 83%, etc.), pre-antiseptic.</li>
+<li><b>Jonathan Letterman</b>, "Father of Battlefield Medicine": ambulance corps and triage after Antietam (2,321 patients in Frederick hospitals by Sept 30).</li>
+<li>Connect to the Industrial Revolution: factory-made weapons multiplied killing power; triage was an assembly-line style system.</li>
+</ul></div>
+
+<div class="sec"><h3>Vicksburg and Gettysburg (July 1863): the turning point</h3><ul>
+<li>Spring 1863: Democrats had gained in 1862; peace sentiment grew; Lee won at <b>Fredericksburg</b> (Dec 1862) and <b>Chancellorsville</b> (May 1863).</li>
+<li><b>Vicksburg:</b> Grant went down the Mississippi's west bank, crossed, beat two Confederate armies and besieged the city; it surrendered <b>July 4, 1863</b> after six weeks. <b>Port Hudson</b> fell five days later: the Union controlled the whole Mississippi, cutting off Louisiana, Arkansas and Texas. Thousands of enslaved people fled; Confederates massacred Black refugees.</li>
+<li>Davis wanted to relieve Vicksburg; Lee wanted to invade the North to win a big victory or draw Grant east. Lee won the argument.</li>
+<li><b>Gettysburg, PA (July 1–3, 1863):</b> armies met by accident. Day 1 Lee pushed Union troops south of town; Union commander <b>George G. Meade</b> held high ground (<b>Cemetery Ridge</b>); by July 2 Meade had 90,000 to Lee's 75,000; flank attacks failed. July 3: <b>Pickett's Charge</b>, 14,000 men across a mile of open ground, slaughtered. Confederates lost 28,000 (one-third of the Army of Northern Virginia); Union 23,000. Meade let Lee escape; Lincoln was furious.</li>
+<li><b>Gettysburg Address (Nov 19, 1863)</b>, dedicating the national cemetery: tied the war to the Declaration ("all men are created equal") and "a new birth of freedom" so "government of the people, by the people, for the people, shall not perish."</li>
+<li>Aftermath: Confederate 1863 elections went against Davis's allies; Republicans swept PA, OH, NY. The British-built raider <b>CSS Alabama</b> had taken 100+ Union ships; Britain now <b>impounded</b> two ironclads being built for the Confederacy. Britain needed northern wheat: <b>King Cotton failed, "King Wheat" won</b>. Davis: "This war is ours; we must fight it ourselves."</li>
+</ul><div class="tip"><b>Exam tip:</b> Recognize Gettysburg and Vicksburg as political and military turning points.</div>
+<details class="ans"><summary>Skills question: How did Vicksburg and Gettysburg change each side's goals?</summary>The Confederacy gave up hopes of a decisive victory or foreign rescue and shifted to outlasting northern will (hoping Lincoln would lose in 1864); the Union moved toward total conquest and emancipation as a fixed goal, framed by Lincoln as a "new birth of freedom."</details></div>
+
+<div class="sec"><h3>Firsthand accounts: "These honored dead"</h3><ul>
+<li><b>Pvt. James R. Montgomery</b> (Mississippi), bloodstained last letter to his father from Spotsylvania (1864): faith, hope to reunite in heaven; grave never found.</li>
+<li><b>Walt Whitman</b>, "Come Up from the Fields Father" (1865): an Ohio family reads that their son is wounded; he is already dead.</li>
+<li><b>Louisa May Alcott</b>, <i>Hospital Sketches</i> (1863): Nurse Periwinkle at the death of John, a Virginia blacksmith fighting for the Union. Alcott caught typhoid nursing.</li>
+<li><b>Lincoln, Gettysburg Address</b>: gives the deaths a national, political meaning.</li>
+<li>Theme: the 19th-century ideal of a <b>"good death"</b> (faith, courage, last words to loved ones) adapted to deaths far from home.</li>
+</ul></div>
+
+<div class="sec"><h3>The road to Union victory, 1864–1865 · Grant and Sherman take command</h3>
+<div class="kq">Why and how did Lincoln's and the Union's objectives change by the end of the war?</div><ul>
+<li><b>March 1864:</b> Grant made commander of all Union armies. Lincoln set strategy (simultaneous advances on all Confederate armies before the 1864 election); Grant carried it out. Grant had besieged Vicksburg and used railroads to rescue the army at <b>Chattanooga</b> (Nov 1863). Accepted heavy casualties ("butcher") but, following Lieber, aimed to end the war fast.</li>
+<li><b>Sherman</b> (had sympathized with planters before the war) developed <b>hard war</b>: after guerrillas fired on a boat near Randolph, TN, he destroyed the town: "We are justified in treating all inhabitants as combatants." Aimed to make southerners "so sick of war."</li>
+<li><b>Overland Campaign (May–June 1864):</b> Grant (115,000) vs. Lee (75,000): <b>Wilderness</b>, <b>Spotsylvania</b> (point-blank fighting; 18,000 Union and 10,000 Confederate casualties), <b>North Anna</b>, <b>Cold Harbor</b> (the last major Confederate victory). Lee lost 31,000; Union 55,000, but Grant kept moving south. Image: Grant studying a map at Massaponax Church.</li>
+<li><b>Siege of Petersburg (June 1864–April 1865, about 9.5 months):</b> 40 miles of trenches and tunnels, foreshadowing World War I.</li>
+<li>July 1864: Confederate cavalry burned <b>Chambersburg, PA</b> and threatened Washington. Grant ordered <b>Philip Sheridan</b> to make the <b>Shenandoah Valley</b> "a barren waste" (scorched earth).</li>
+</ul><details class="ans"><summary>Skills question: How did Grant's appointment change the war?</summary>Unified command and coordinated pressure on every front; relentless attrition that Lee could not replace; willingness to target economic resources (Sheridan, Sherman); ended the pattern of Union generals retreating after battles.</details></div>
+
+<div class="sec"><h3>The election of 1864 and Sherman's march</h3><ul>
+<li>Sherman (90,000) advanced on <b>Atlanta</b> against <b>Joseph E. Johnston</b> (60,000); defeat at <b>Kennesaw Mountain</b> (June 1864); stalled by August.</li>
+<li><b>Republicans</b> renamed themselves the <b>National Union Party</b>, renominated Lincoln with <b>Andrew Johnson</b> (Tennessee slaveowner, Unionist War Democrat) as VP; platform: unconditional surrender and a constitutional amendment abolishing slavery.</li>
+<li><b>Democrats</b> nominated <b>George McClellan</b>; condemned emancipation, habeas suspension and military trials; split between <b>War Democrats</b> and <b>Peace Democrats</b> (who wanted a ceasefire and peace convention). McClellan promised an armistice. Stephens saw "the first ray of real light."</li>
+<li><b>Fall of Atlanta (September 2, 1864):</b> Sherman cut the rail lines; <b>John B. Hood</b> abandoned the city; "Atlanta is ours, and fairly won." Mary Chesnut: "We are going to be wiped off the earth." McClellan dropped the peace platform; Democrats ran a race-baiting campaign and coined <b>"miscegenation"</b> to warn against interracial marriage.</li>
+<li><b>Result:</b> Lincoln <b>55%</b>, <b>212 of 233</b> electoral votes; Republicans took 145 of 185 House seats and 42 of 52 Senate seats; soldiers' votes helped.</li>
+<li>1864: <b>Maryland and Missouri</b> abolished slavery; occupied <b>Tennessee, Arkansas, Louisiana</b> did too.</li>
+<li><b>Thirteenth Amendment:</b> abolitionists feared the war-power Proclamation would lapse after the war. After three tries and pressure from Lincoln and the <b>National Equal Rights League</b>, Congress passed it <b>January 31, 1865 (119–56)</b>; ratified <b>December 6, 1865</b>. Ended slavery <b>except as punishment for a crime</b> (a loophole for convict labor). Table 13.1: it failed in the House in June 1864 (93–65, short of two-thirds); Democrats' votes shifted after the election.</li>
+<li><b>March to the Sea (Nov–Dec 1864):</b> Sherman left Atlanta burning and marched <b>300 miles</b> to <b>Savannah</b> (taken mid-December without a fight), living off the land and destroying railroads ("Sherman's neckties"), barns and property (not mass killing civilians). "We are not only fighting hostile armies, but a hostile people." Desertions soared.</li>
+<li><b>Special Field Order No. 15 (Jan 1865):</b> Sherman set aside <b>400,000 acres</b> of coastal rice land for freedpeople; by June 1865 about <b>40,000</b> farmed "Sherman lands," expecting to keep them (later reversed by Johnson). Then Sherman devastated South Carolina.</li>
+</ul><div class="tip"><b>Exam tips:</b> Analyze the 1864 election as a reflection of northern war opposition and the importance of key victories. Evaluate attrition and total war in the South's defeat.</div></div>
+
+<div class="sec"><h3>The Confederacy collapses</h3><ul>
+<li>Poor whites turned against the war ("fight for their infurnal negroes"); at least <b>100,000 deserters</b> by 1865. In desperation the Confederacy approved enlisting Black soldiers with a promise of freedom (March 1865), too late.</li>
+<li><b>April 1865:</b> Grant took Petersburg; Lee abandoned <b>Richmond</b>; Lincoln toured the ruined capital greeted by freed people.</li>
+<li><b>April 9, 1865:</b> Lee surrendered at <b>Appomattox Court House</b>, Virginia; generous terms (go home with horses and personal weapons after promising not to fight). By late May all Confederate forces surrendered.</li>
+<li><b>April 14, 1865:</b> actor <b>John Wilkes Booth</b> shot Lincoln at Ford's Theatre, shouting "Sic semper tyrannis" (Virginia's motto).</li>
+</ul><details class="ans"><summary>Skills question: How much were Grant and Sherman responsible for victory?</summary>Very much for timing and morale (Atlanta saved Lincoln's re-election, attrition broke Lee, total war broke civilian will), but they depended on the North's resources, the blockade, emancipation and Black soldiers, and Confederate internal weaknesses.</details></div>
+
+<div class="sec"><h3>The world the war made</h3><ul>
+<li>Why the Union won: the Confederacy did not win quickly; King Cotton diplomacy failed; the Union outlasted it in a war of attrition thanks to innovations: greenbacks, steam gunboats, the Lieber Code, hard war, emancipation and Black soldiers. "As our case is new, so we must think anew, and act anew" (Lincoln, 1862).</li>
+<li>Over <b>700,000</b> dead.</li>
+<li><b>Second Inaugural (March 1865):</b> Lincoln named slavery as the war's cause, a national sin shared by North and South, punished by God ("every drop of blood drawn with the lash shall be paid by another drawn with the sword"). Douglass called it a "sacred effort." Limit: it cast Black Americans as passive victims, not the contrabands, workers, scouts and soldiers who helped win.</li>
+<li>Open question: ex-Confederates wanted a white reunion like before; Black Americans and Radicals wanted a revolution in the South. Neither fully got it.</li>
+<li>Slavery was dead; some "lower class" soldiers rose by merit; but a new financial and corporate aristocracy emerged, leading to what <b>Mark Twain</b> called the <b>Gilded Age</b>. High tariffs paid off the war debt quickly; the U.S. was on the path to global economic power.</li>
+</ul>
+<label class="done"><input type="checkbox" data-done="ch13"> I've reviewed Chapter 13</label></div>
+</div></section>
+
+<section class="band notes chap" id="ch14"><div class="wrap">
+<h2>Chapter 14 · Reconstruction, 1865–1877</h2>
+<div class="kq"><b>Learning focus:</b> Why did freedpeople, Republican policymakers and ex-Confederates all end up dissatisfied with Reconstruction or its aftermath? How far did each group reach its goals?</div>
+
+<div class="sec"><h3>Opening: Memphis, 1866, and the three competing goals</h3><ul>
+<li><b>Memphis Massacre (May 1866):</b> after Black Union soldiers mustered out, white police and mobs attacked for three days: <b>48 African Americans killed</b>, rapes, Black homes and churches burned, all <b>12 Black schools</b> destroyed. Republicans responded with what became the <b>Fourteenth Amendment</b>.</li>
+<li><b>Andrew Johnson</b> (Unionist Democrat who succeeded Lincoln) had already launched his own plan in <b>May 1865</b>: amnesty for those who swore loyalty (except top Confederates); states rejoin once they revoke secession, abolish slavery and <b>repudiate Confederate debts</b>. By 1866 all ex-Confederate states had complied and Johnson wanted no more federal involvement.</li>
+<li>Northern anger led to <b>Radical Reconstruction</b>, including the 15th Amendment (Black male suffrage).</li>
+<li>Freedpeople also wanted <b>land</b> ("some provision by which we as Freedmen can obtain a Homestead"); northern Republicans wanted cotton plantations revived with wage labor. Conflicting goals of lawmakers, freedpeople and hostile ex-Confederates explain the failure.</li>
+</ul></div>
+
+<div class="sec"><h3>The struggle for national Reconstruction · From Lincoln to Johnson</h3>
+<div class="kq">What explains how Reconstruction policy unfolded from 1865 to 1870, and how did it affect different groups?</div><ul>
+<li>Key constitutional question: did the seceded states actually leave? If yes, Congress must readmit them; if no, restoring them might be a presidential job. This drove the Congress-vs-president fight.</li>
+<li><b>Ten Percent Plan (Lincoln, 1863):</b> amnesty for most; a state could return when <b>10%</b> of its voters took a loyalty oath and it accepted abolition (13th Amendment). Confederate states rejected even this.</li>
+<li><b>Wade-Davis Bill (July 1864):</b> Congress's tougher plan: oath by a <b>majority</b> of adult white men, new governments only by those who never took up arms against the Union, permanent disfranchisement of Confederate leaders. Lincoln killed it with a <b>pocket veto</b> while seeking compromise.</li>
+<li><b>Lincoln assassinated April 14, 1865</b> at Ford's Theatre by John Wilkes Booth; national mourning; funeral train to Illinois.</li>
+<li><b>Andrew Johnson:</b> self-styled "common man" from the east Tennessee hills, former tailor, backed by farmers and laborers; stayed in the Senate when Tennessee seceded; Lincoln's military governor of Tennessee (1862); put on the 1864 ticket for unity. Lacked Lincoln's judgment; clashed with Republicans.</li>
+<li><b>Black Codes (1865):</b> new southern legislatures under Johnson's plan tried to restore slavery in all but name: penalties for Black people without full-year labor contracts (vagrancy), apprenticing Black children to former masters. Mississippi's code (practice-question excerpt): jobless Black adults declared vagrants and jailed; interracial marriage a felony with life imprisonment; Black people barred from carrying guns; those who couldn't pay fines hired out to whites.</li>
+<li>Johnson talked tough on planters but pardoned them freely; southern leaders praised him; northerners called him a traitor. Georgia even elected former Confederate VP <b>Alexander Stephens</b> to Congress.</li>
+</ul><div class="tip"><b>Exam tip:</b> Analyze the battle between executive and legislative authority during Reconstruction.</div>
+<details class="ans"><summary>Skills question: How did Lincoln and Johnson approach Reconstruction differently?</summary>Both were lenient and president-led (amnesty, quick readmission). Lincoln was flexible, negotiating with Congress, open to limited Black voting, and committed to emancipation. Johnson was rigid, openly racist, pardoned elites wholesale, accepted Black Codes, and vetoed every congressional protection, pushing Congress into the Radicals' arms.</details></div>
+
+<div class="sec"><h3>Congress versus the president</h3><ul>
+<li>Using Article I, Section 5 (each house judges its own members' qualifications), Republicans <b>refused to seat southern delegations</b> in December 1865.</li>
+<li><b>Freedmen's Bureau</b> (created March 1865 to aid freedpeople and refugees): extended in 1866, directly funded, allowed to investigate abuses.</li>
+<li><b>Civil Rights Act of 1866:</b> declared formerly enslaved people <b>citizens</b> with equal protection, the right to make contracts and full access to courts.</li>
+<li>Johnson vetoed both ("This is a country for white men"); Congress <b>overrode</b> both with two-thirds majorities (Civil Rights Act April 1866; Bureau four months later). Murders of 24 Black leaders in Arkansas added urgency.</li>
+<li><b>New Orleans Massacre (July 30, 1866):</b> ex-mayor John T. Monroe led police and ex-Confederates against a constitutional convention at the Mechanics Institute; your book counts 238 killed, including 40 delegates and at least 200 Black Union veterans. Northern outrage helped Republicans in the 1866 elections.</li>
+<li><b>Fourteenth Amendment</b> (passed June 1866, ratified July 1868): <b>all persons born or naturalized in the U.S. are citizens</b>; no state may abridge <b>privileges or immunities</b>, deny <b>due process</b>, or deny <b>equal protection of the laws</b>; cut House representation of states that denied men the vote. <b>National citizenship now outranked state citizenship.</b></li>
+<li><b>1866 midterms:</b> Republicans won a <b>3-to-1</b> majority; Johnson's angry "Swing Around the Circle" speaking tour backfired. Power shifted to the <b>Radical Republicans</b>: <b>Charles Sumner</b> (Senate) and <b>Thaddeus Stevens</b> (House).</li>
+</ul><details class="ans"><summary>Skills question: Why did the 14th Amendment pass, and what problems did it target?</summary>Southern violence (Memphis, New Orleans), Black Codes and Johnson's vetoes convinced northern voters that freedpeople needed constitutional protection that a future Congress or court could not undo (Dred Scott had said Black people weren't citizens). It aimed to guarantee citizenship and equal rights, and to punish states that kept Black men from voting.</details></div>
+
+<div class="sec"><h3>America in the World: Haiti's labor code (1826) vs. the Black Codes</h3><ul>
+<li>After its revolution, Haiti's government (led by propertied men of color) passed a rural code: everyone except soldiers, officials, professionals, artisans and servants had to farm; could not move to towns; trade banned in the countryside; anyone not bound to a contract was a "vagabond" jailed until he signed; workers got a half or a quarter of the produce. A British observer: "few of the ingredients of slavery" were missing. Plantations still did not revive; small farmers dominated.</li>
+<li>Compare: like the Black Codes and later sharecropping, it used vagrancy laws and contracts to force labor for export crops, showing that class and economic interests (not only race) drove such laws.</li>
+</ul></div>
+
+<div class="sec"><h3>Radical Reconstruction</h3><ul>
+<li><b>Reconstruction Act of 1867 (March):</b> South divided into <b>five military districts</b> under U.S. generals (Map 14.1); commanders registered all eligible men, Black and white; states had to hold conventions, write constitutions with <b>Black male suffrage</b>, bar leading ex-Confederates from voting, and <b>ratify the 14th Amendment</b> to be readmitted. Veto overridden. (Tennessee had already been readmitted in 1866.)</li>
+<li><b>Tenure of Office Act (March 1867):</b> required Senate consent to remove any official whose appointment needed Senate confirmation (to protect Radical Secretary of War <b>Edwin Stanton</b>).</li>
+<li>Thomas Nast cartoon "We Accept the Situation" (1867). Nast also drew modern Santa Claus and created the Democratic donkey and Republican elephant.</li>
+<li><b>Impeachment of Andrew Johnson (1868):</b> Aug 1867 Johnson suspended Stanton, put Grant in; Senate overruled; Grant resigned so Stanton returned (Grant became Johnson's enemy). <b>Feb 21, 1868</b> Johnson fired Stanton, who barricaded his office. Three days later the House impeached him for the first time in U.S. history (11 articles, mostly about defying Congress). The House acts as prosecutor, the Senate as court. After an 11-week trial, <b>35 voted to convict, one vote short</b> of two-thirds; 12 Democrats and <b>7 Republicans</b> acquitted, fearing damage to checks and balances. Johnson was powerless afterward.</li>
+<li><b>Election of 1868:</b> <b>Ulysses S. Grant</b> (R) supported Reconstruction but urged reconciliation; beat Democrat <b>Horatio Seymour</b> (former NY governor), <b>214 of 294</b> electoral votes. Republicans kept two-thirds of Congress.</li>
+<li><b>Fifteenth Amendment</b> (passed Feb 1869, ratified 1870): no denying the vote on account of <b>"race, color, or previous condition of servitude."</b> Loopholes left on purpose: <b>poll taxes and literacy tests</b> (northern and western states wanted them to limit immigrants and the poor), which the South later used to disfranchise Black voters. The four states still under federal control (Virginia, Mississippi, Texas, Georgia) had to ratify to rejoin.</li>
+<li>Remarkable globally: other former slave societies in the hemisphere left freed people as semi-citizens without votes. In 1870 hundreds of thousands of Black men voted. Arkansas delegate: "The ballot is our only means of protection."</li>
+</ul><div class="tip"><b>Exam tips:</b> Recognize the short-term success of Radical Republicans in opening opportunities for African Americans. Know how the 13th, 14th and 15th Amendments expanded Black rights.</div>
+<details class="ans"><summary>Skills question: How and why did federal policy change from 1865 to 1870?</summary>From presidential leniency (Johnson's plan) to congressional control (Civil Rights Act, 14th Amendment) to military Reconstruction and Black suffrage (1867, 15th Amendment), because southern defiance, Black Codes, massacres, Johnson's vetoes and Republican election wins made stronger federal action both necessary and possible.</details></div>
+
+<div class="sec"><h3>Women's rights denied</h3><ul>
+<li>Suffragists (campaigning since <b>Seneca Falls, 1848</b>) hoped to win the vote alongside Black men; the 15th Amendment could have included "sex." <b>Elizabeth Cady Stanton</b> hoped to walk in beside the Black soldier.</li>
+<li>Why not? Black male suffrage punished ex-Confederates and gave Republicans southern votes; women's party loyalty was uncertain; most male voters opposed; even Radicals feared overloading their program. <b>Wendell Phillips</b> called women "selfish"; Stanton: "Do you believe the African race is entirely composed of males?"</li>
+<li><b>Equal Rights Association convention (May 1869):</b> Frederick Douglass urged priority for Black men because they were being lynched ("dragged from their homes and hung upon lamp posts"); many white suffragists refused; Stanton attacked enfranchising "uneducated" freedmen and immigrants. The convention broke up.</li>
+<li><b>Split:</b> <b>American Woman Suffrage Association</b> (<b>Lucy Stone</b>; the majority) backed the 15th Amendment and stayed loyal to Republicans, waiting for "women's turn." <b>National Woman Suffrage Association (NWSA)</b> (<b>Stanton and Susan B. Anthony</b>): women-only focus, fought for a <b>federal</b> suffrage amendment; "woman must not put her trust in man."</li>
+<li>Early 1870s: suffragists (including some Black women in the South) tried to register and vote under the 14th Amendment. <b>Minor v. Happersett (1875):</b> Virginia Minor of Missouri sued; the Supreme Court ruled women are citizens but <b>citizenship does not include the right to vote</b>; states may deny it.</li>
+<li><b>Victoria Woodhull:</b> first female Wall Street stockbroker; called marriage tyranny; 1871 speech declaring herself a "free lover"; ran for president in <b>1872</b> on the Equal Rights ticket (first woman). Triggered the <b>Beecher-Tilton scandal</b> by accusing famous minister <b>Henry Ward Beecher</b> of adultery; she was jailed on obscenity charges; Beecher's trial was inconclusive but damaged reformers; conservatives gloated. Suffragists distanced themselves; Anthony chose strict sexual respectability.</li>
+<li>Still, Reconstruction made women's suffrage a national issue: <b>Wyoming Territory (1869)</b> and <b>Utah Territory (1870)</b> gave women the vote; state referenda followed. Some argued white women's votes would offset Black or Chinese men's.</li>
+<li>Cartoon "Out in the Cold" (1884): a woman locked out while caricatured Irish, Black and Chinese men are inside. Revised naturalization laws (1870) let immigrants of <b>African</b> descent become citizens but <b>not Asian</b> immigrants.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate how the 14th and 15th Amendments affected the women's rights movement.</div>
+<details class="ans"><summary>Skills question: Abolitionists and suffragists were allies before 1865. Why did they split?</summary>The 15th Amendment forced a choice between Black men's vote now and universal suffrage later; Republicans and many abolitionists prioritized Black men; some white suffragists answered with racist and nativist arguments; disagreement over strategy (state-by-state with Republicans vs. federal amendment independently) split them into AWSA and NWSA.</details></div>
+
+<div class="sec"><h3>The meaning of freedom · The quest for land</h3>
+<div class="kq">What goals were freedpeople able to achieve, and why? Which not, and why not?</div><ul>
+<li>Freedom meant: no lash; freedom to move and choose work and home; <b>reuniting families</b>; schools, churches, newspapers. Top demands: <b>voting rights and economic independence (land)</b>. Most southern whites wanted Black people as "servants and inferiors"; Mississippi's governor: "a government of white men."</li>
+<li><b>Land:</b> Johnson's pardons let planters reclaim confiscated land. <b>October 1865</b>: Johnson ordered Freedmen's Bureau head <b>General Oliver O. Howard</b> to return the Sea Islands "Sherman lands" to former owners. Freedpeople protested ("Why do you take away our lands?") and, led by Black veterans, fought evictions, but usually lost.</li>
+<li>Most Republicans wanted to restore cotton exports with Black <b>wage labor</b>, not create Black landowners. <b>Thaddeus Stevens</b> alone pushed confiscating plantations ("forfeited estates of the enemy") into small farms. Most couldn't imagine taking white-owned land (ownership = legal title, not labor), though they gave away land taken from Native peoples. Most historians now agree with Stevens that freedpeople needed economic security.</li>
+<li><b>South Carolina land commission (1869):</b> bought and resold land on easy terms; about 14,000 Black families got farms. Some Black farmers in the Upper South (VA, NC, TN) bought land, but it was an uphill fight.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate land ownership as the key to Black self-sufficiency and to continued planter power.</div></div>
+
+<div class="sec"><h3>Wage labor and sharecropping</h3><ul>
+<li>Planters wanted the old <b>gang-labor</b> system with tiny wages ("root, hog, or die"). Freedpeople resisted: mass meetings on labor terms, strikes (rice workers, laundresses), leaving for railroad, turpentine and lumber jobs.</li>
+<li><b>Women's work:</b> freedpeople fought to keep wives out of the fields and away from white men's sexual abuse; men insisted they, not planters, would decide; many embraced northern domesticity (men as providers, women in the home), though many women still worked and some headed their own households.</li>
+<li>Freedpeople refused anything like slavery: no gangs, overseers or whippings, control of their own time. Wages worked on northern-financed Louisiana sugar plantations, but cotton planters lacked cash.</li>
+<li><b>Sharecropping:</b> freedmen rented land, cabin, tools and sometimes seed and fertilizer in exchange for a share of the crop, typically <b>half</b>. Shared risk in a credit-starved region, but very unequal.</li>
+<li><b>Crop-lien system:</b> country storekeepers (backed by northern suppliers) furnished food and supplies on credit, taking a <b>lien on the crop</b>; <b>crop-lien laws</b> enforced it; high prices, interest and cheating kept croppers in permanent debt; when the merchant was the landlord, debt became <b>peonage</b> (forced labor). Falling cotton prices in the 1870s made it worse.</li>
+<li>Global parallel: India, Egypt, Brazil and West Africa, which grew cotton during the war shortage, developed similar systems and crop-lien laws.</li>
+<li><b>By 1890, 3 of every 4 Black farmers in the South were tenants or sharecroppers</b> (1 in 3 white farmers). Year-to-year leases killed incentives to improve land; the South was locked into cotton; a stagnant, poor rural economy.</li>
+<li><b>Map 14.2, the Barrow Plantation (1860 vs. 1881):</b> in 1860 enslaved people lived in clustered quarters near the master's house; by 1881 sharecropping families (many named Barrow) lived in scattered cabins on their own plots, with a church and school: independence, family privacy, community.</li>
+</ul><div class="tip"><b>Exam tip:</b> Know sharecropping's impact on both African Americans and poor whites.</div>
+<details class="ans"><summary>Skills question: Why did sharecropping emerge, and what did it do?</summary>Freedpeople had no land and refused gang labor; planters had land but no cash; cotton could be grown by small families. Result: some daily autonomy for Black families, but cycles of debt, crop-lien peonage, dependence on cotton and long-term southern poverty.</details></div>
+
+<div class="sec"><h3>Republican governments in the South</h3><ul>
+<li>All ex-Confederate states rejoined between 1868 and 1870 (Map 14.1). Republican rule lasted a few months in <b>Virginia</b> but about nine years in <b>South Carolina, Louisiana and Florida</b>.</li>
+<li>Early-20th-century historians (sharing racist assumptions) portrayed these governments as ignorant and corrupt; modern historians see them as ambitious reformers.</li>
+<li><b>Reforms:</b> first real <b>public school systems</b> for Black and white children; streetcars, streetlights, free smallpox vaccines; easier divorce for abuse or abandonment (South Carolina had allowed none); formerly enslaved women won child support from white fathers; Black families protected from forced apprenticeship; <b>married women's property rights</b>; no property qualifications for voting; Black Codes abolished; whipping and branding outlawed; hospitals, orphan asylums; free public health (SC), free legal defense (AL), Petersburg's board of health (1873), Nashville soup kitchens; railroad subsidies to diversify the economy.</li>
+<li><b>Coalition:</b> African Americans (a majority of registered voters in Alabama, Florida, South Carolina, Mississippi); <b>"carpetbaggers"</b> (northern whites; some profiteers, many brought capital or reform zeal); <b>"scalawags"</b> (southern white Republicans: some ex-Whigs and planters, mostly backcountry farmers who hated the planter aristocracy). The labels were insults that hid real diversity.</li>
+<li><b>Union League:</b> secret Republican fraternal order; taught freedmen politics and voting; parades and drills. Freedmen's Aid movement: Black women and northern allies funding schools and supplies.</li>
+<li><b>Freedmen's Bureau</b> work: checked unfair labor contracts, gave aid, helped found <b>Fisk, Tougaloo, Hampton Institute</b>; by 1869, 3,000+ teachers, over half of them Black.</li>
+<li><b>Black leaders:</b> <b>Hiram Revels</b> (free-born, Knox College, Methodist minister and chaplain; 1870 U.S. senator from Mississippi in Jefferson Davis's old seat); <b>Robert Smalls</b> (enslaved Charleston steamer pilot who escaped with his family on his ship to the Union navy; later legislator and congressman); <b>Blanche K. Bruce</b> (escaped slavery, founded a school in Missouri, Mississippi's second Black U.S. senator); <b>Thomas Allen</b> (Georgia minister-legislator who read the papers to voters).</li>
+<li>Numbers: Black majority in South Carolina's lower house (1868); about 20 Black state executive officers (incl. governor and lieutenant governor), <b>600+</b> state legislators, <b>16</b> congressmen. By 1875 over half of Black children attended school in MS, FL and SC; freedpeople were "crazy to learn"; poor white children and girls also gained.</li>
+<li><b>Flaws:</b> corruption; <b>convict leasing</b> (began during Reconstruction, backed by both parties): Alabama leased 200 convicts to a railroad for $5 (1866); in 1869, 92 of 263 leased prisoners died. Later: the <b>Coal Creek War (1893)</b> in Tennessee, where free miners freed convict laborers; Tennessee then ended convict leasing.</li>
+</ul><div class="tip"><b>Exam tip:</b> Trace Black political opportunities and successes during Radical Reconstruction.</div>
+<details class="ans"><summary>Skills question: What did southern Reconstruction legislators pursue, and why?</summary>Public education, health, infrastructure (railroads), equal civil rights, family and women's property law, humane punishment: modernizing the South along northern free-labor lines and serving freedpeople and poor whites. The costs and taxes later fueled backlash.</details></div>
+
+<div class="sec"><h3>Building Black communities</h3><ul>
+<li>Black churches left white-controlled congregations (and segregated balconies) and joined national denominations: <b>National Baptist Convention</b>, <b>African Methodist Episcopal (AME) Church</b>. Churches were schools, social centers and political meeting halls; ministers were political leaders (Charles Pearce of Florida). Freedpeople as the new "Children of Israel."</li>
+<li>Schools, newspapers, civic groups, Black businesses, "race uplift." Many preferred all-Black schools (safety, Black teachers' jobs, avoiding hostile whites) over integration.</li>
+<li><b>Fisk Jubilee Singers (1871)</b>: toured to save Fisk University, made spirituals ("Swing Low, Sweet Chariot") nationally popular, sang for Grant (1872), built Jubilee Hall.</li>
+<li><b>Civil Rights Act of 1875</b>: Sumner's bill (1870) for equal access to schools, transportation, hotels, churches; delayed 5 years; Sumner on his deathbed (1874): "Don't let it fail." Churches and schools were cut. Passed requiring "full and equal" access to <b>juries, transportation and public accommodations</b>. Last civil rights law until <b>1964</b>.</li>
+</ul><div class="tip"><b>Exam tip:</b> Know the importance of Black churches before and after the war.</div></div>
+
+<div class="sec"><h3>The undoing of Reconstruction · The Republicans unravel</h3>
+<div class="kq">Why and how did federal Reconstruction falter in the South?</div><ul>
+<li>A gap opened between freedpeople (autonomy) and policymakers (reincorporate ex-Confederates, build the economy). Racist reports like James Pike's <i>The Prostrate State</i> (1873) claimed "black barbarism" in South Carolina.</li>
+<li><b>Panic of 1873:</b> Germany and the U.S. stopped coining silver, slowing the world economy; <b>Jay Cooke</b> couldn't sell Northern Pacific Railroad bonds and both went bankrupt (Sept 1873). Grant's administration refused to expand the money supply or give relief. Half of iron production stopped; by 1877 half of railroads were bankrupt; mass unemployment, "tramps," the national <b>railroad strike (1877)</b>. Northerners turned against labor and away from the South.</li>
+<li>Southern governments' costly programs depended on northern investment that never came (investors burned by repudiated Confederate bonds); state debts and interest crushed public credit. Corruption: two North Carolina swindlers paid $200,000+ in bribes for railroad funds and speculated instead; Democrats were in on graft too; Robert Smalls was convicted of bribery and pardoned in a deal over election-fraud investigations.</li>
+<li><b>Freedman's Savings and Trust Company</b> (1865), linked to the Bureau and Union army, collected Black families', churches' and groups' savings; directors made risky loans; it failed <b>June 1874</b>. Congress refused to repay <b>61,000 depositors</b>; half got an average of $18.51, the rest nothing.</li>
+<li><b>Liberal Republicans (1872):</b> intellectuals, editors, businessmen believing in <b>classical liberalism</b>: free trade, small government, low taxes, <b>laissez-faire</b>, voting limited to the educated and propertied, reconciliation with ex-Confederates. Nominated <b>Horace Greeley</b>; Democrats also nominated him. Grant won 56% and every electoral vote. But liberal ideas spread across parties; <b>E. L. Godkin</b> of <i>The Nation</i> called universal suffrage government of "ignorance and vice."</li>
+<li><b>Grant scandals:</b> <b>Crédit Mobilier</b> (exposed Sept 1872 by the <i>New York Sun</i>): a sham construction company of Union Pacific Railroad insiders that skimmed government money and bribed congressmen with stock; tainted VP <b>Schuyler Colfax</b> and new VP <b>Henry Wilson</b>; two congressmen censured. <b>Whiskey Ring (1875)</b>: distillers and Treasury agents stole millions in whiskey taxes; ringleader was Grant's secretary <b>Orville Babcock</b>, whom Grant protected. "Grantism" cartoon in <i>Puck</i>.</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate how waning northern resolve led to the gradual loss of Black rights.</div></div>
+
+<div class="sec"><h3>Counterrevolution in the South: "Redemption" and the Klan</h3><ul>
+<li>Ex-Confederates called Reconstruction governments illegitimate and took power back, by ballot where possible (restored voting rights, campaigns against "negro rule") and by <b>paramilitary terror</b> where not. Black leaders were shot, hanged, beaten, even beheaded. They called it <b>"Redemption."</b> It was the overthrow of elected governments by force.</li>
+<li><b>Nathan Bedford Forrest:</b> born poor 1821; slave trader and planter; Confederate cavalry general; Fort Pillow massacre (April 12, 1864). In Tennessee, ex-Confederates fought Republican governor <b>William G. Brownlow</b>; the first <b>Ku Klux Klan</b> formed in late 1865 or early 1866; in late 1866 Forrest became <b>Grand Wizard</b>.</li>
+<li>The Klan merged with the Democratic Party in many towns; similar groups: <b>White League</b>, <b>Knights of the White Camelia</b>. They burned schools, beat teachers, attacked Republican meetings, murdered opponents. By 1870 Democrats held <b>Georgia and North Carolina</b>; "Redeemers" cut taxes and school funding, especially Black schools.</li>
+<li><b>Enforcement Laws (1870–71)</b>, including the <b>Ku Klux Klan Act (April 1871)</b>: federal prosecution, troops and martial law against conspiracies to deny voting and equal protection. Grant used them: in <b>South Carolina</b>, troops occupied 9 counties, hundreds arrested, up to 2,000 Klansmen fled. It worked, but showed southern Republicans depended on Washington.</li>
+<li>After 1872 prosecutions faded (all-white juries, unsympathetic judges, northern fatigue). Democrats took <b>Texas (1873)</b>, <b>Alabama and Arkansas (1874)</b>.</li>
+<li><b>Firsthand: William Coleman's testimony (1871, Mississippi):</b> a Black farmer who had bought land ($473), livestock and a filly was attacked by eight masked neighbors because he was a "radical" Republican and acted like a free man ("lift your hat" to whites); beaten and left for dead; teachers driven out, a school burned; Black families slept outside in fear. Shows freedpeople's goals (land, property, votes) and why terror worked.</li>
+</ul><div class="tip"><b>Exam tip:</b> Identify organized violence and terrorist groups in the loss of Black constitutional rights.</div></div>
+
+<div class="sec"><h3>Reconstruction rolled back · The Supreme Court</h3><ul>
+<li><b>1874 midterms:</b> amid the depression, Republicans lost almost half their House seats; Democrats went from 88 to <b>182</b> seats, House control. "Not merely a victory but a revolution."</li>
+<li><b>Mississippi, 1875:</b> paramilitaries like the <b>Red Shirts</b> operated openly; Governor <b>Adelbert Ames</b> (Union veteran from Maine) begged for troops; <b>Grant refused</b> ("the whole public are tired out with these annual autumnal outbreaks"). Democrats used guns and ballot stuffing to win (the "Mississippi Plan"). By 1876 Republicans held only <b>Louisiana, South Carolina, Florida</b>.</li>
+<li><b>Slaughter-House Cases (1873):</b> read the 14th Amendment's "privileges or immunities" very narrowly: few, trivial federal rights (like using navigable waterways); most rights left to states.</li>
+<li><b>United States v. Cruikshank (1876):</b> from the <b>Colfax Massacre</b> (Louisiana, 1873) of Black farmers: the 14th Amendment limits only <b>states</b>, not private individuals or groups like the Klan; voting rights are a state matter unless the state itself violates them. Effectively gutted federal protection.</li>
+<li><b>Civil Rights Cases (1883):</b> struck down the <b>Civil Rights Act of 1875</b>, opening the way to legal segregation (later Plessy v. Ferguson).</li>
+<li>Also <b>Minor v. Happersett (1875)</b> against women's voting (see above).</li>
+</ul><div class="tip"><b>Exam tip:</b> Evaluate the Supreme Court's role in undermining Black rights.</div>
+<details class="ans"><summary>Skills question: How did each group view the end of Reconstruction?</summary>Ex-Confederates: "Redemption," rescue from corrupt "Black rule." Freedpeople: betrayal and terror, but they kept families, churches, schools. Radical Republicans: unfinished revolution, abandoned. Classical liberals: a needed end to big government, corruption and "ignorant" voters.</details></div>
+
+<div class="sec"><h3>The political crisis of 1877</h3><ul>
+<li><b>1876 election:</b> Republican <b>Rutherford B. Hayes</b> (Ohio governor, Union general, untainted by scandal) vs. Democrat <b>Samuel J. Tilden</b> (New York governor, reformer). Both quietly favored "home rule" for the South.</li>
+<li>Tilden won the <b>popular vote</b> and led 184 to 165 in electoral votes, with <b>20 disputed</b> (your book: from Florida, South Carolina and Louisiana; one was actually an Oregon elector). Republicans certified Hayes citing fraud and intimidation; Redeemer governments sent rival returns for Tilden.</li>
+<li>The Constitution doesn't cover this. Congress created an <b>Electoral Commission</b>: 7 Republicans, 7 Democrats, plus independent Justice David Davis, who left for an Illinois Senate seat and was replaced by Republican Justice <b>Joseph P. Bradley</b>. Vote <b>8–7</b> on party lines for Hayes.</li>
+<li><b>Compromise of 1877:</b> Democrats threatened to stall, but accepted (Tilden urged it). Hayes promised patronage, federal money for southern education and internal improvements, "a complete change of men and policy." Once inaugurated, Hayes ordered the last ~3,000 federal troops in the South back to barracks; the last Republican governments collapsed. <b>Reconstruction was over.</b></li>
+</ul><div class="tip"><b>Exam tip:</b> Recognize political compromise's role in stripping Black rights in the South.</div>
+<details class="ans"><summary>Skills question: Did 1877 end Reconstruction, or was it already over?</summary>Mostly already over: Redeemers held all but three states by 1876, Congress was Democratic after 1874, the Court had gutted the 14th Amendment, and northern support had faded. 1877 was the formal, symbolic end that withdrew the last federal protection.</details></div>
+
+<div class="sec"><h3>Lasting legacies</h3><ul>
+<li>Most Americans, guided by classical liberals, accepted that violent Redemption had overthrown "corrupt" governments.</li>
+<li>Gains that lasted: sharecropping was not slavery; freedpeople resisted gang labor, kept the right to marry, read, worship and travel; Black landowners, businesses, churches, mutual aid, college graduates.</li>
+<li>The <b>13th, 14th and 15th Amendments were never repealed</b>: the foundation the 20th-century civil rights movement built on.</li>
+<li>Failures: most freedpeople stayed poor; political rights eroded; northern voters abandoned southern Unionists.</li>
+<li><b>Memory:</b> generations were taught that lazy Black people and corrupt whites ran illegitimate "regimes"; the Lost Cause triumphed. <b>W. E. B. Du Bois</b>, <i>Black Reconstruction in America</i> (1935), documented Black struggle, white terror and national failure; historians ignored it (not one journal reviewed it). "Ex-Confederates had lost the war but won control over the nation's memory of Reconstruction."</li>
+<li>Republicans carried federal nation-building west (Native conquest, industrialization, world power).</li>
+</ul><div class="tip"><b>Exam tip:</b> Define how the 14th and 15th Amendments laid the basis for full equality of all citizens.</div></div>
+
+<div class="sec"><h3>Thinking like a historian: the South's "Lost Cause"</h3><ul>
+<li><b>Robert E. Lee Monument, Richmond</b>: about 150,000 people at its 1890 dedication; 1907 "living Confederate flag" postcard.</li>
+<li><b>United Daughters of the Confederacy (UDC, 1894)</b>: 136 chapters in three years, 100,000 members by the late 1910s; goals: charity to veterans, "truthful history," protect Confederate sites, honor southern women, perpetuate the "glorious cause," and control <b>school textbooks</b>.</li>
+<li>McNeel Marble Co. ad (1905): companies sold Confederate monuments to UDC chapters (37 chapters already); monument-building as business.</li>
+<li>Anonymous Georgia veteran's letter (1910): reunions feted officers in hotels while privates slept on the ground: class divisions inside the Lost Cause.</li>
+<li>Matthew Page Andrews, <i>The Women of the South in War Times</i> (1923), a UDC-approved textbook: claimed the South didn't fight for slavery and that slavery "uplifted" Africans: Lost Cause propaganda.</li>
+<li><b>Susie King Taylor</b>, <i>Reminiscences</i> (1902): born enslaved, Union army nurse; mocks Confederate Daughters for trying to ban <i>Uncle Tom's Cabin</i> plays while ignoring lynching.</li>
+<li>Claim to know: the Lost Cause was deeply political (shaped textbooks, monuments, national memory) though it claimed not to be.</li>
+</ul>
+<label class="done"><input type="checkbox" data-done="ch14"> I've reviewed Chapter 14</label></div>
+</div></section>
+
+<section class="band notes chap" id="west"><div class="wrap">
+<h2>The West, 1850–1890 (Unit 5 add-on)</h2>
+<div class="kq"><b>Why this is here:</b> your Unit 5 categorization sheet and the Henretta practice MCQs cover the trans-Mississippi West (Dawes Act, Ghost Dance, Little Bighorn, Sand Creek, Comstock Lode, Long Drive, "Rain follows the plow," Santa Clara case, Morrill Land Grant Act). The PDF study guide stopped at Reconstruction, so these notes fill the gap. Learning focus: how did federal policy, railroads and markets transform the West and its Native peoples?</div>
+
+<div class="sec"><h3>Manifest Destiny and the Republican vision of the West</h3><ul>
+<li><b>Manifest Destiny</b> (John O'Sullivan, 1845): belief that Americans were destined by God to spread across the continent. It justified Texas annexation, Oregon and the <b>Mexican-American War (1846–48)</b>, and later the conquest of the Plains. Image to know: John Gast's painting <i>American Progress</i> (1872), with a floating Columbia stringing telegraph wire westward, followed by railroads, farmers and settlers, while Native people and bison flee into darkness.</li>
+<li>Expansion before the war deepened the slavery fight (Ch 12). During the war, with southern Democrats gone, Republicans passed a <b>western development program</b> (the 1862 laws):
+ <ul><li><b>Homestead Act (1862):</b> <b>160 acres</b> free to any citizen or intended citizen (including women heads of household and, after 1866, freedpeople) who lived on and improved it for <b>5 years</b>. Fulfilled the free soil dream, but speculators, railroads and dry land meant many failed; much of the best land went to railroads and speculators.</li>
+ <li><b>Pacific Railway Act (1862):</b> federal land grants (huge checkerboard sections) and loans for the <b>Transcontinental Railroad</b>, built by the Union Pacific (westward, largely Irish and Civil War veteran labor) and the Central Pacific (eastward over the Sierra Nevada, largely <b>Chinese</b> labor); finished at <b>Promontory Summit, Utah, May 10, 1869</b> (golden spike). Led to Crédit Mobilier (Ch 14).</li>
+ <li><b>Morrill Land Grant Act (1862):</b> gave states federal land to sell to fund colleges teaching agriculture and mechanical arts ("land-grant colleges," e.g., many state universities). Federal support for <b>education</b>.</li>
+ <li><b>Morrill Tariff</b> and later high tariffs to protect industry.</li></ul></li>
+<li>These laws show the war-era expansion of federal power reaching the West (federal land, subsidies, territorial government).</li>
+</ul></div>
+
+<div class="sec"><h3>Mining, cattle and farming frontiers</h3><ul>
+<li><b>Mining frontier:</b> California gold (1848), Colorado's Pikes Peak gold rush (1858–59), and the <b>Comstock Lode</b> (Nevada, 1859), the richest silver strike in U.S. history, which created Virginia City and helped make Nevada a state (1864). Pattern: individual prospectors first, then large corporations with hydraulic and deep-shaft mining and wage miners. <b>Boomtowns</b> grew fast with saloons, vigilante justice and diverse populations, then often became ghost towns when the ore ran out. Miners' invasions of Native land (Black Hills 1874) triggered wars.</li>
+<li><b>Cattle frontier, the Long Drive (c. 1866–1886):</b> Texas longhorns driven north by cowboys (many Mexican American and African American) to railroad towns in Kansas (<b>Abilene</b>, Dodge City), then shipped to Chicago meatpackers. Ended by overgrazing, <b>barbed wire</b> (1874) fencing the open range, homesteaders, and the brutal winter of 1886–87. Shows how railroads tied the West to national markets.</li>
+<li><b>Farming frontier:</b> homesteaders on the Great Plains used sod houses, steel plows, windmills, barbed wire and dry farming. <b>"Rain follows the plow"</b>: a pseudoscientific claim (promoted by Charles Dana Wilber and land boosters around 1881) that plowing and planting would permanently increase rainfall. An unusually wet period seemed to prove it; drought in the late 1880s ruined many farmers. Railroads and boosters advertised it to sell land.</li>
+<li><b>Exodusters (1879):</b> thousands of African Americans left the South for Kansas after Reconstruction ended.</li>
+<li><b>Chinese immigrants</b> worked mines and railroads, faced violence and the <b>Chinese Exclusion Act (1882)</b>, the first law banning immigration by nationality. <b>Mexican Americans</b> in the Southwest lost land through legal challenges and Anglo pressure (like the Californios, Ch 12).</li>
+</ul></div>
+
+<div class="sec"><h3>Wars for the West: Plains Indians and federal policy</h3><ul>
+<li><b>Before the Civil War:</b> Indian Removal (1830s) pushed eastern nations west of the Mississippi to a "permanent" Indian frontier. The <b>Fort Laramie Treaty (1851)</b> began assigning Plains nations territories so wagon trains could pass. Kansas-Nebraska (1854) ended the "Permanent Indian Territory." California's genocide (Ch 12).</li>
+<li><b>Sand Creek Massacre (November 1864):</b> Colorado militia under Col. <b>John Chivington</b> attacked a peaceful Cheyenne and Arapaho camp under <b>Black Kettle</b> (flying a U.S. flag), killing about 150–200, mostly women, children and elderly. Sparked years of war on the central Plains. (Some of the soldiers had fought at Glorieta Pass, Ch 13.)</li>
+<li><b>Dakota War (1862)</b> in Minnesota ended with 38 Dakota men hanged, the largest mass execution in U.S. history.</li>
+<li><b>Red Cloud's War (1866–68):</b> Lakota victory; <b>Fort Laramie Treaty of 1868</b> created the Great Sioux Reservation, including the sacred <b>Black Hills</b>.</li>
+<li><b>Reservation policy and Grant's "Peace Policy" (1869):</b> confine nations to reservations run with church-appointed agents; often corrupt and underfunded.</li>
+<li><b>Destruction of the bison:</b> commercial hunters killed millions for hides (railroads made shipping easy); by the 1880s the bison were nearly extinct, destroying the Plains peoples' economy. Army officers encouraged it.</li>
+<li><b>Battle of the Little Bighorn (June 25–26, 1876):</b> after gold was found in the <b>Black Hills (1874)</b> (Custer's expedition) and miners poured in, the army tried to force Lakota and Cheyenne onto reservations. <b>Sitting Bull</b> and <b>Crazy Horse</b>'s warriors wiped out Lt. Col. <b>George Armstrong Custer</b> and about 260 men of the 7th Cavalry ("Custer's Last Stand"). The army retaliated; the U.S. seized the Black Hills (1877).</li>
+<li><b>Nez Perce (1877):</b> Chief Joseph led a 1,100-mile retreat toward Canada; surrendered: "I will fight no more forever."</li>
+<li><b>Apache resistance:</b> Geronimo surrendered in 1886.</li>
+<li><b>Ghost Dance (1889–90):</b> religious revival started by the Paiute prophet <b>Wovoka</b>, promising that dancing would restore the dead, the bison and the old world and remove whites. Spread among Lakota; alarmed officials; Sitting Bull killed during an arrest (Dec 1890); then the <b>Wounded Knee Massacre (Dec 29, 1890)</b>, where the 7th Cavalry killed about 150–300 Lakota. Often called the end of the Plains wars. It was a form of cultural and spiritual resistance.</li>
+<li><b>Reformers:</b> <b>Helen Hunt Jackson</b>, <i>A Century of Dishonor</i> (1881), exposed broken treaties. But most reformers favored <b>assimilation</b> ("Americanization"): <b>boarding schools</b> like Carlisle (1879; Richard Pratt: "Kill the Indian in him, and save the man") cut hair, banned Native languages and religion.</li>
+<li><b>Dawes Severalty Act (1887):</b> broke up reservations into individual allotments (160 acres to each family head, 80 to single adults); Natives who accepted allotments and "adopted civilized life" could become citizens (after a 25-year trust period); "surplus" land sold to whites. Goal: assimilation into individual farming and private property. Result: Native landholding fell from about <b>138 million acres (1887) to 48 million (1934)</b>; ended in 1934 (Indian Reorganization Act). Compare: like Reconstruction's free labor ideal, it imposed a white model of property and farming.</li>
+<li><b>Before vs. after 1865 (SAQ!):</b> <i>Similarities:</i> treaties made and broken, forced relocation to reservations, military violence (Sand Creek 1864 / Wounded Knee 1890), settler and miner encroachment. <i>Differences:</i> before, the goal was removal and separation (a "permanent" Indian frontier); after, railroads, bison destruction and the end of open land led to confinement, then assimilation (boarding schools, Dawes allotment); the army was larger and freed from the Civil War. <i>Resistance:</i> Dakota War (1862), Red Cloud's War, Little Bighorn (1876), Nez Perce flight (1877), Geronimo, Ghost Dance (1890), Cherokee and other nations allying with the Confederacy (1861) for autonomy.</li>
+</ul></div>
+
+<div class="sec"><h3>Corporations, courts and the 14th Amendment</h3><ul>
+<li><b>Santa Clara County v. Southern Pacific Railroad (1886):</b> the Supreme Court (through the reporter's headnote, accepted afterward as precedent) treated <b>corporations as "persons"</b> under the Fourteenth Amendment's equal protection clause. Irony to know: an amendment written to protect freedpeople was narrowed for them (Slaughter-House, Cruikshank, Civil Rights Cases) but expanded for corporations. Railroads used it against state regulation.</li>
+<li>Link: <b>Panic of 1873</b> came from railroad overbuilding (Northern Pacific, Jay Cooke). The <b>Great Railroad Strike (1877)</b> showed railroad power.</li>
+</ul></div>
+
+<div class="sec"><h3>Mormons and the West</h3><ul>
+<li>Mormons settled Utah (1847) under Brigham Young; Utah Territory (1850); the Mormon War (1857–58, Ch 12). Republicans denounced polygamy ("twin relics of barbarism," 1856); the Morrill Anti-Bigamy Act (1862) and later Edmunds Acts (1882, 1887) attacked it. The church banned polygamy in 1890; Utah became a state in 1896. Utah women voted from 1870 (Ch 14).</li>
+</ul>
+<label class="done"><input type="checkbox" data-done="west"> I've reviewed the West</label></div>
+</div></section>
+
+<section class="band notes alt" id="cats"><div class="wrap">
+<h2>Unit 5 categorization practice</h2>
+<p class="lead">Every term from your categorization sheet. Tap 3 or more terms that belong together, name the category, explain why it exists, and save it. Terms you've used get a dashed outline. Then compare with the model categories below; there's more than one right answer.</p>
+<div class="cat-terms" id="catterms"></div>
+<div class="catrow"><input id="catname" placeholder="Name your category (e.g., Federal power over the West)" aria-label="Category name"></div>
+<label class="ga-field" style="max-width:860px;margin:12px 0 0">Why does this category exist?<span class="ga-hint">Required. Say what ties these terms together. Before it saves, it's checked for relevance against the other categories.</span><textarea id="catwhy" rows="3" placeholder="e.g., Congress passed each of these in 1862, once southern Democrats had left, using federal land and money to develop the West."></textarea></label>
+<label class="ga-chk" id="catoffwrap" hidden><input type="checkbox" id="catoff"> Publish as an official category for everyone (admin)</label>
+<div class="catrow" style="margin-top:4px"><button class="btn pri" id="catsave">Check and save category</button><button class="btn" id="catclear">Clear my categories</button></div>
+<div id="catmsg" style="font-size:14px;color:var(--mut);margin-top:6px" aria-live="polite"></div>
+<div id="catcheck" class="ga-check" hidden aria-live="polite"></div>
+<div id="offbox" hidden><div class="gacat-h">Official categories</div><div class="mygroups" id="offgroups"></div></div>
+<div class="mygroups" id="mygroups"></div>
+<details class="ans" style="margin-top:16px"><summary>Show model categories (with why they fit)</summary><div id="modelcats"></div></details>
+</div></section>
+
+
+<section class="band notes ref" id="laws"><div class="wrap">
+<h2>Laws, amendments, plans and compromises</h2>
+<p class="lead">Every law and plan in the three chapters, in order. Table 14.1 items are all here.</p>
+<table class="stack"><thead><tr><th>Year</th><th>Law / plan</th><th>What it did</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>1787</td><td>Northwest Ordinance</td><td>Banned slavery in the Northwest Territory</td><td>Precedent that Congress can ban slavery in territories; Taney called it unconstitutional in 1857</td></tr>
+<tr><td>1820</td><td>Missouri Compromise</td><td>Missouri slave, Maine free; no slavery north of 36°30′ in the Louisiana Purchase</td><td>Repealed by Kansas-Nebraska (1854); declared void by Dred Scott (1857)</td></tr>
+<tr><td>1846</td><td>Wilmot Proviso</td><td>Proposed ban on slavery in land from Mexico; passed House, failed Senate</td><td>First big sectional vote; birth of free soil politics</td></tr>
+<tr><td>1848</td><td>Treaty of Guadalupe Hidalgo</td><td>$15 million for over a third of Mexico (Mexican Cession)</td><td>Reopened slavery-expansion fight; promised Mexicans' property rights</td></tr>
+<tr><td>1848 / 1850</td><td>Oregon Territory; Oregon Donation Land Claim Act</td><td>Organized Oregon; free farm plots to settlers arriving before 1854</td><td>Precursor of homesteading; erased Native land claims</td></tr>
+<tr><td>1850</td><td>Foreign Miner's Tax (California)</td><td>Prohibitive fee on foreign miners</td><td>Drove out Latino and Asian miners; nativism in the West</td></tr>
+<tr><td>1850</td><td>Compromise of 1850</td><td>CA free; NM and Utah territories with popular sovereignty; TX–NM border for NM; no slave trade in D.C.; new Fugitive Slave Act</td><td>Delayed war a decade but inflamed the North</td></tr>
+<tr><td>1850</td><td>Fugitive Slave Act</td><td>Federal commissioners, no jury, no testimony, $10/$5 fee, $1,000 fines for helpers</td><td>Turned northerners against slavery; personal liberty laws; Uncle Tom's Cabin</td></tr>
+<tr><td>1850s</td><td>Personal liberty laws</td><td>Northern states guaranteed jury trials to accused fugitives</td><td>Northern "states' rights"; a secession grievance</td></tr>
+<tr><td>1853</td><td>Gadsden Purchase</td><td>Strip of Mexico (southern AZ/NM) for a southern railroad</td><td>Seen as slave-power expansion</td></tr>
+<tr><td>1854</td><td>Treaty of Kanagawa</td><td>Opened two Japanese ports to U.S. ships (Perry)</td><td>Pacific commercial expansion</td></tr>
+<tr><td>1854</td><td>Ostend Manifesto</td><td>Diplomats urged seizing Cuba by force</td><td>Exposed, denounced as slave-power plot</td></tr>
+<tr><td>1854</td><td>Kansas-Nebraska Act</td><td>Repealed Missouri Compromise; KS and NE territories; popular sovereignty</td><td>Bleeding Kansas; birth of the Republican Party; Whig collapse</td></tr>
+<tr><td>1857–58</td><td>Lecompton Constitution</td><td>Proslavery Kansas constitution pushed by Buchanan</td><td>Congress rejected it; Douglas split from Buchanan; Democrats divided</td></tr>
+<tr><td>1861</td><td>Crittenden Compromise</td><td>Amendment protecting slavery in states; extend 36°30′ to CA including future territories</td><td>Lincoln rejected the territorial part; last compromise failed</td></tr>
+<tr><td>1861</td><td>First Confiscation Act (Aug)</td><td>Seize property, incl. slaves, used for the rebellion</td><td>Legal status for contrabands</td></tr>
+<tr><td>1862</td><td>Legal Tender Act (Feb)</td><td>$150 million in greenbacks</td><td>National paper currency; 15% of war costs</td></tr>
+<tr><td>1862</td><td>D.C. Emancipation (April); territories ban (June)</td><td>Compensated emancipation in D.C.; slavery banned in territories</td><td>Wilmot Proviso finally enacted</td></tr>
+<tr><td>1862</td><td>Second Confiscation Act (July)</td><td>Slaves reaching Union lines "forever free"</td><td>Emancipation as war policy</td></tr>
+<tr><td>1862</td><td>Homestead Act; Pacific Railway Act; Morrill tariffs; Militia Act</td><td>Free 160-acre farms; transcontinental railroad; ~40% tariffs; state draft quotas</td><td>Republican economic nationalism</td></tr>
+<tr><td>1862 (Apr)</td><td>Confederate conscription</td><td>First binding U.S. draft (18–35, then 45); substitutes; twenty-Negro rule</td><td>"Rich man's war, poor man's fight"</td></tr>
+<tr><td>1863</td><td>Emancipation Proclamation (Jan 1)</td><td>Freed slaves in areas still in rebellion; allowed Black enlistment</td><td>Changed war aims; blocked European recognition</td></tr>
+<tr><td>1863</td><td>Enrollment Act (Mar)</td><td>Union draft</td><td>NYC Draft Riots (July)</td></tr>
+<tr><td>1863</td><td>Lieber Code (Apr)</td><td>Laws of war: no slavery or color line, military necessity, protect POWs, no torture</td><td>Basis for Geneva Conventions</td></tr>
+<tr><td>1863</td><td>Confederate one-tenth tax (Apr)</td><td>Farmers gave 10% of crops and livestock</td><td>Starvation, bread riots</td></tr>
+<tr><td>1863–64</td><td>National Banking Acts</td><td>National bank network; banks must buy war bonds</td><td>Bonds paid ~65% of Union war costs</td></tr>
+<tr><td>1863</td><td>Ten Percent Plan (Lincoln)</td><td>State returns when 10% of voters swear loyalty and accept abolition</td><td>Lenient presidential Reconstruction</td></tr>
+<tr><td>1864</td><td>Wade-Davis Bill</td><td>Majority oath; only never-rebels form governments; disfranchise leaders</td><td>Pocket-vetoed by Lincoln</td></tr>
+<tr><td>1865</td><td>Special Field Order No. 15 (Jan)</td><td>400,000 acres for freedpeople</td><td>Reversed by Johnson (Oct 1865)</td></tr>
+<tr><td>1865</td><td>Freedmen's Bureau (Mar)</td><td>Aid, schools, labor contracts for freedpeople and refugees</td><td>Founded Fisk, Hampton, Tougaloo; extended 1866 over veto</td></tr>
+<tr><td>1865</td><td>Thirteenth Amendment (passed Jan 31, ratified Dec 6)</td><td>Abolished slavery except as punishment for crime</td><td>Made emancipation permanent; convict-labor loophole</td></tr>
+<tr><td>1865</td><td>Johnson's plan (May) and Black Codes</td><td>Amnesty, quick readmission; codes forced Black labor</td><td>Provoked Congress to take over</td></tr>
+<tr><td>1866</td><td>Civil Rights Act of 1866 (Apr)</td><td>Freedpeople are citizens with equal protection, contracts, courts</td><td>First veto override of major law; model for 14th</td></tr>
+<tr><td>1866 / 1868</td><td>Fourteenth Amendment</td><td>Birthright citizenship; privileges or immunities; due process; equal protection; cut representation for disfranchising</td><td>National citizenship over state; later narrowed by Court; base of civil rights movement</td></tr>
+<tr><td>1867</td><td>Reconstruction Act (Mar)</td><td>Five military districts; Black male suffrage; ratify 14th to rejoin</td><td>Start of Radical Reconstruction</td></tr>
+<tr><td>1867</td><td>Tenure of Office Act (Mar)</td><td>Senate consent to remove confirmed officials</td><td>Johnson broke it, so impeachment (1868)</td></tr>
+<tr><td>1869 / 1870</td><td>Fifteenth Amendment</td><td>No denial of vote for race, color, previous servitude</td><td>Left poll taxes and literacy tests possible; excluded women</td></tr>
+<tr><td>1869</td><td>South Carolina land commission</td><td>Sold land on easy terms</td><td>~14,000 Black families got farms</td></tr>
+<tr><td>1870–71</td><td>Enforcement Acts; Ku Klux Klan Act (Apr 1871)</td><td>Federal prosecution, troops, martial law vs. vote suppression</td><td>Broke the first Klan in SC; enforcement faded after 1872</td></tr>
+<tr><td>1873</td><td>Coinage Act (U.S. stops coining silver)</td><td>Ended silver coinage</td><td>Part of the global slowdown behind the Panic of 1873</td></tr>
+<tr><td>1875</td><td>Civil Rights Act of 1875</td><td>Equal access to juries, transportation, public accommodations</td><td>Struck down 1883; last until 1964</td></tr>
+<tr><td>1877</td><td>Compromise of 1877 / Electoral Commission</td><td>Hayes president; troops withdrawn</td><td>End of Reconstruction</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band notes ref alt" id="elections"><div class="wrap">
+<h2>Every election, 1844–1876</h2>
+<table class="stack"><thead><tr><th>Year</th><th>Winner</th><th>Others</th><th>Key point</th></tr></thead><tbody>
+<tr><td>1844</td><td>James K. Polk (D)</td><td>Henry Clay (Whig); Liberty Party</td><td>Antislavery votes in NY cost Clay; expansionist mandate</td></tr>
+<tr><td>1846 (mid)</td><td>Whigs take House</td><td></td><td>Voters rejected Polk's war; Wilmot Proviso fight</td></tr>
+<tr><td>1848</td><td>Zachary Taylor (Whig), 47%</td><td>Lewis Cass (D) 42%, squatter sovereignty; Martin Van Buren / C. F. Adams (Free Soil)</td><td>Free Soil votes in NY cost Cass; war hero wins</td></tr>
+<tr><td>1852</td><td>Franklin Pierce (D)</td><td>Winfield Scott (Whig); Free Soil</td><td>Whigs squeezed; last Whig run</td></tr>
+<tr><td>1856</td><td>James Buchanan (D), 45.3%, 174 EV</td><td>John C. Frémont (R); Millard Fillmore (American/Know-Nothing)</td><td>Republicans replace Whigs; Frémont gets zero southern votes</td></tr>
+<tr><td>1858 (mid + IL Senate)</td><td>Republicans take House; Douglas keeps Senate seat</td><td>Lincoln</td><td>Lincoln-Douglas debates make Lincoln national</td></tr>
+<tr><td>1860</td><td>Abraham Lincoln (R), ~40%, 180 of 303 EV</td><td>Stephen Douglas (Northern D); John C. Breckinridge (Southern D) 72 EV; John Bell (Constitutional Union)</td><td>Democrats split; sectional victory; secession</td></tr>
+<tr><td>1862 (mid)</td><td>Republicans keep Congress</td><td>Democrats +34 House seats, Seymour NY governor</td><td>Backlash against emancipation</td></tr>
+<tr><td>1864</td><td>Lincoln (National Union), 55%, 212 of 233 EV; VP Andrew Johnson</td><td>George McClellan (D), peace platform</td><td>Fall of Atlanta and soldier vote; "miscegenation" smear</td></tr>
+<tr><td>1866 (mid)</td><td>Republicans 3-to-1</td><td></td><td>Radical Reconstruction begins</td></tr>
+<tr><td>1868</td><td>Ulysses S. Grant (R), 214 of 294 EV</td><td>Horatio Seymour (D)</td><td>Black votes matter; 15th Amendment follows</td></tr>
+<tr><td>1872</td><td>Grant (R), 56%</td><td>Horace Greeley (Liberal Republican + D)</td><td>Classical liberalism spreads; Crédit Mobilier breaks</td></tr>
+<tr><td>1874 (mid)</td><td>Democrats win House (88 to 182 seats)</td><td></td><td>Depression; Reconstruction rolled back</td></tr>
+<tr><td>1876</td><td>Rutherford B. Hayes (R) via Electoral Commission, 185–184</td><td>Samuel Tilden (D) won popular vote</td><td>Compromise of 1877 ends Reconstruction</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band notes ref" id="courts"><div class="wrap">
+<h2>Supreme Court cases</h2>
+<table class="stack"><thead><tr><th>Case</th><th>Ruling</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Dred Scott v. Sandford (1857)</td><td>Black people not citizens; Congress and territories can't ban slavery (5th Amendment property); Missouri Compromise void</td><td>Killed Republican platform and undercut popular sovereignty; deepened sectional split; overturned by 13th and 14th Amendments</td></tr>
+<tr><td>Ableman v. Booth (1859)</td><td>Unanimous Taney Court: federal courts supreme; Fugitive Slave Act constitutional</td><td>Overruled Wisconsin's states'-rights defiance</td></tr>
+<tr><td>Slaughter-House Cases (1873)</td><td>14th Amendment "privileges or immunities" cover only a few trivial federal rights</td><td>Began gutting the 14th</td></tr>
+<tr><td>Minor v. Happersett (1875)</td><td>Citizenship doesn't include voting; states may deny women the vote</td><td>Pushed suffragists toward a federal amendment</td></tr>
+<tr><td>U.S. v. Cruikshank (1876)</td><td>14th Amendment limits states only, not private actors (Colfax Massacre)</td><td>Klan and vigilante violence beyond federal reach</td></tr>
+<tr><td>Civil Rights Cases (1883)</td><td>Struck down the Civil Rights Act of 1875</td><td>Opened the door to legal segregation</td></tr>
+</tbody></table>
+<p class="lead" style="margin-top:12px">Practice-test connection: Dred Scott was only the second time the Court struck down a federal law, after Marbury v. Madison (1803) set up judicial review.</p>
+</div></section>
+
+<section class="band notes ref alt" id="battles"><div class="wrap">
+<h2>Battles and campaigns</h2>
+<table class="stack"><thead><tr><th>Date</th><th>Battle</th><th>Winner</th><th>Why it matters</th></tr></thead><tbody>
+<tr><td>Apr 12–14, 1861</td><td>Fort Sumter, SC</td><td>Confederacy</td><td>War begins; Upper South secedes after Lincoln's call for troops</td></tr>
+<tr><td>Apr 1861</td><td>Baltimore riot</td><td></td><td>First combat deaths; Maryland occupied; habeas suspended</td></tr>
+<tr><td>Jul 21, 1861</td><td>First Bull Run / Manassas, VA</td><td>Confederacy</td><td>No quick war; McClellan in charge</td></tr>
+<tr><td>Feb 1862</td><td>Forts Henry and Donelson, TN</td><td>Union (Grant)</td><td>Ironclads open Tennessee and Cumberland rivers</td></tr>
+<tr><td>Mar 1862</td><td>Pea Ridge, AR</td><td>Union</td><td>Keeps Missouri in the Union</td></tr>
+<tr><td>Mar 1862</td><td>Glorieta Pass, NM</td><td>Union</td><td>Ends Confederate push for western gold and silver</td></tr>
+<tr><td>Apr 6–7, 1862</td><td>Shiloh, TN</td><td>Union (Grant)</td><td>20,000 casualties; war's horror revealed</td></tr>
+<tr><td>Apr 1862</td><td>New Orleans; Island No. 10</td><td>Union (Farragut)</td><td>South's largest city falls; river control</td></tr>
+<tr><td>Mar–Jun 1862</td><td>Peninsula Campaign; Seven Days; Jackson's Valley Campaign</td><td>Confederacy</td><td>McClellan too slow; Richmond safe; Lee rises</td></tr>
+<tr><td>Aug 1862</td><td>Second Bull Run</td><td>Confederacy</td><td>Lee invades Maryland</td></tr>
+<tr><td>Sep 17, 1862</td><td>Antietam / Sharpsburg, MD</td><td>Union (draw, Lee retreats)</td><td>Bloodiest single day; enables Emancipation Proclamation</td></tr>
+<tr><td>Dec 1862</td><td>Fredericksburg, VA</td><td>Confederacy</td><td>Burnside fails; eastern stalemate</td></tr>
+<tr><td>May 1863</td><td>Chancellorsville, VA</td><td>Confederacy</td><td>Lee's boldest win; encourages invasion of North</td></tr>
+<tr><td>Jul 1863</td><td>Fort Wagner, SC</td><td>Confederacy</td><td>54th Massachusetts proves Black troops' courage</td></tr>
+<tr><td>Jul 1–3, 1863</td><td>Gettysburg, PA</td><td>Union (Meade)</td><td>Pickett's Charge; Lee's last invasion; turning point</td></tr>
+<tr><td>Jul 4, 1863</td><td>Vicksburg, MS (and Port Hudson Jul 9)</td><td>Union (Grant)</td><td>Mississippi controlled; Confederacy split in two</td></tr>
+<tr><td>Aug 1863</td><td>Quantrill's Lawrence raid, KS</td><td>Confederate guerrillas</td><td>183 killed; brutal border war</td></tr>
+<tr><td>Nov 1863</td><td>Chattanooga, TN</td><td>Union (Grant)</td><td>Opens route into Georgia</td></tr>
+<tr><td>Apr 1864</td><td>Fort Pillow, TN</td><td>Confederacy (Forrest)</td><td>Massacre of surrendering Black troops</td></tr>
+<tr><td>May–Jun 1864</td><td>Wilderness, Spotsylvania, North Anna, Cold Harbor</td><td>Tactical Confederate wins</td><td>Grant's attrition: 55,000 Union vs 31,000 Confederate losses</td></tr>
+<tr><td>Jun 1864–Apr 1865</td><td>Siege of Petersburg</td><td>Union</td><td>Trench warfare foreshadows WWI</td></tr>
+<tr><td>Jun 1864</td><td>Kennesaw Mountain, GA</td><td>Confederacy</td><td>Stalls Sherman briefly</td></tr>
+<tr><td>Jul 1864</td><td>Chambersburg, PA burned; Sheridan's Shenandoah campaign</td><td></td><td>Scorched-earth "hard war"</td></tr>
+<tr><td>Sep 2, 1864</td><td>Fall of Atlanta</td><td>Union (Sherman)</td><td>Saves Lincoln's re-election</td></tr>
+<tr><td>Nov–Dec 1864</td><td>March to the Sea, Savannah</td><td>Union (Sherman)</td><td>Total war on property and morale</td></tr>
+<tr><td>Feb 1865</td><td>Columbia, SC burned</td><td>Union</td><td>Chapter 13 opening story</td></tr>
+<tr><td>Apr 9, 1865</td><td>Appomattox Court House, VA</td><td>Union</td><td>Lee surrenders</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band notes" id="terms"><div class="wrap">
+<h2>Every key term for Unit 5</h2>
+<p class="lead">Each term with what it was and why it matters. <span class="star">★</span> marks the most heavily tested terms. Tick the box once you could explain a term from memory; your ticks stay in this browser.</p>
+<div class="ctrl" style="margin-top:12px"><select id="gch" aria-label="Chapter"><option value="all">All chapters</option><option value="12">Ch 12 Sectional crisis</option><option value="13">Ch 13 Civil War</option><option value="14">Ch 14 Reconstruction</option><option value="15">The West</option></select>
+<select id="gsort" aria-label="Order"><option value="ch">Grouped by chapter</option><option value="az">A to Z</option></select>
+<select id="gshow" aria-label="Show"><option value="all">All terms</option><option value="must">★ Must-know only</option><option value="left">Not ticked yet</option></select>
+<input id="gq" type="search" placeholder="Filter terms" aria-label="Filter terms" style="min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;flex:1 1 180px"></div>
+<div class="qinfo" id="gstat"></div>
+<div class="gl" id="glist"></div>
+</div></section>
+
+<section class="band notes alt" id="ttl"><div class="wrap">
+<h2>Key terms timeline</h2>
+<p class="lead">Every key term from the list above, placed in chronological order so you can see cause and effect. Ideas and movements (nativism, free labor, the Lost Cause) sit at the date they first mattered. <span class="star">★</span> marks the must-knows.</p>
+<div class="ctrl" style="margin-top:12px"><select id="tch" aria-label="Chapter"><option value="all">All chapters</option><option value="12">Ch 12 Sectional crisis</option><option value="13">Ch 13 Civil War</option><option value="14">Ch 14 Reconstruction</option><option value="15">The West</option></select>
+<select id="tshow" aria-label="Show"><option value="all">All terms</option><option value="must">★ Must-know only</option></select>
+<input id="tq" type="search" placeholder="Filter timeline" aria-label="Filter timeline" style="min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;flex:1 1 180px"></div>
+<div class="qinfo" id="tstat"></div>
+<div class="tlv" id="tlv"></div>
+</div></section>
+
+<section class="band notes" id="people"><div class="wrap">
+<h2>Who's who</h2>
+<p class="lead">Bold-faced "Key People" from your book's review lists are marked with a star.</p>
+<div class="ppl" id="pplgrid"></div>
+</div></section>
+
+<section class="band notes alt" id="numbers"><div class="wrap">
+<h2>Numbers worth memorizing</h2>
+<div class="nums" id="numgrid"></div>
+</div></section>
+
+<section class="band notes" id="hist"><div class="wrap">
+<h2>Historians' debates (Comparing Interpretations)</h2>
+<p class="lead">SAQ part (a) asks for the main difference; (b) and (c) ask for evidence NOT in the excerpts that supports each side. Evidence ideas are listed for you.</p>
+<div class="two">
+<div class="box"><h4>Ch 12: Did slavery have a future in the West?</h4>
+<p><b>Charles W. Ramsdell (1929), "The Natural Limits of Slavery Expansion":</b> focuses on <b>Texas</b> and geography. Plantations needed railroads to reach central Texas; the dry western plains took 20+ years of windmills, dry farming and drought crops (after 1880) to farm, and then machines made slaves unnecessary. Slavery had hit natural limits and would have declined even without war.</p>
+<p><b>Stacey L. Smith (2013), <i>Freedom's Frontier</i>:</b> focuses on <b>California</b> and labor systems. Even as a free state, California had Black slavery, Native servitude, sex trafficking of women, and contract/debt labor of Latin Americans, Asians and Pacific Islanders. The West was not a "landscape of liberty"; bound labor fit it fine. Complicates the Black/white, slave/free binary.</p>
+<p><b>Support Ramsdell:</b> arid Southwest debated as unfit for cotton; Kansas voters' free-soil majority; California's free constitution (1849); Douglas's claim Kansas unsuited for plantations. <b>Support Smith:</b> California Indian enslavement and kidnapping; 1852 California law letting southerners keep slaves; Charlotte Gomez and the Yuki girl; Foreign Miner's Tax; Chinese "coolie" debates; Walker's slave Nicaragua; Calhoun/Dred Scott opening all territories.</p>
+<p><b>Why it matters:</b> if slavery couldn't spread, the sectional crisis was about fears and politics; if it could, the fight over territories was about a real threat.</p></div>
+<div class="box"><h4>Ch 13: How divided was the Confederate public?</h4>
+<p><b>Gary W. Gallagher (1997), <i>The Confederate War</i>:</b> strong <b>Confederate nationalism</b>. Soldiers and civilians accepted big intrusions on freedom and states' rights, even debated arming slaves; letters say "my country"; Lee's army was the focus of national feeling; they lost because Union armies overran them, not for lack of will. Evidence mostly from slaveholders; admits poorer people left few records, but their steady service implies loyalty.</p>
+<p><b>Drew Gilpin Faust (1990), "Altars of Sacrifice":</b> <b>southern women</b> turned subordination into a sense of oppression as households collapsed; bread riots (1863), officials asked press not to report them ("When women become rioters, they cease to be women"); elite women's shoplifting; women urged husbands to desert; "It may well have been because of its women that the South lost the Civil War."</p>
+<p><b>Support Gallagher:</b> Confederate centralization accepted (impressment, draft); soldiers fought to 1865; Confederate Congress overrode judges' habeas releases; Lost Cause mourning. <b>Support Faust:</b> Richmond bread riot; one-tenth tax petitions from "S.W."; 100,000 deserters; twenty-Negro rule anger; governors Brown and Vance; Jones County.</p></div>
+<div class="box"><h4>Ch 14 SAQ: Black women's labor after the war</h4>
+<p><b>Tera W. Hunter (1997), <i>To 'Joy My Freedom</i>:</b> Black women workers <b>had agency</b>: quitting over low wages, hours and bad tasks denied employers full control and let them run their own family and community life.</p>
+<p><b>Jacqueline Jones (1986), <i>Labor of Love, Labor of Sorrow</i>:</b> Black women had <b>little real power</b>: tied to wage work and child-rearing, little wealth or autonomy, little leverage even at home.</p>
+<p><b>Support Hunter:</b> laundry workers' strikes, freedpeople refusing gang labor and keeping wives out of fields, women heading households, mass labor meetings. <b>Support Jones:</b> sharecropping and crop-lien debt, Black Codes, everyone needed in fields at harvest, landlessness, Klan violence against "sassy" women.</p></div>
+<div class="box"><h4>Other interpretations to name-drop</h4>
+<p><b>W. E. B. Du Bois</b>, <i>Black Reconstruction</i> (1935): Reconstruction failed because of white terror and northern abandonment, not Black incompetence; ignored at the time.</p>
+<p><b>Early 20th-century (Lost Cause / "Dunning school") view:</b> Reconstruction governments were corrupt "regimes" of ignorant freedmen, carpetbaggers and scalawags; your book rejects this as racist.</p>
+<p><b>Most modern historians:</b> agree with Thaddeus Stevens that freedpeople needed land; Reconstruction's state governments were ambitious reformers.</p>
+<p><b>Ch 13 timeline debate:</b> did the Union win (resources, leadership, emancipation) or did the Confederacy lose (internal division)?</p>
+<p><b>Ch 12 debate:</b> was the Civil War caused by blundering politicians in Washington or by deep economic, social and cultural conflict?</p></div>
+</div></div></section>
+
+<section class="band notes alt" id="sources"><div class="wrap">
+<h2>Primary sources, images and maps in the guide</h2>
+<p class="lead">Teachers love pulling stimulus material straight from the book. Know what each one is and what it shows.</p>
+<div class="two">
+<div class="box"><h4>Chapter 12</h4><ul>
+<li><b>Cazenovia Fugitive Slave Law Convention (1850)</b> daguerreotype: only known photo of an abolitionist meeting; 2,000 people incl. ~50 fugitives; Douglass presided; raised money for jailed William Chaplin. Shows a diverse, militant movement.</li>
+<li><b>Map 12.1 Mexican Cession</b>; <b>Map 12.2 Compromise of 1850 and Kansas-Nebraska</b>; <b>Map 12.3 Political realignment 1848 vs. 1860</b>; <b>Map 12.4 Process of secession</b> (Lower South first, Upper South after Sumter; divided areas in Appalachia/West Virginia).</li>
+<li><b>Nahl, <i>Miners in the Sierras</i></b> (idealized gold rush); <b>California Indian family, 1868</b> (adaptation, traditional baskets).</li>
+<li><b>Clay addressing the Senate</b> (1850 engraving, Webster nearby, Calhoun at right).</li>
+<li><b>"Eliza's Flight"</b> sheet music (Uncle Tom's Cabin, domesticity).</li>
+<li><b>Yokohama Harbor prints (1861)</b> by Hashimoto Sadahide.</li>
+<li><b>Figure 12.1 Surge in Immigration 1845–1855</b> (Irish famine, German revolutions of 1848; recession dip; Civil War boom).</li>
+<li><b>Bowery Boys vs. Dead Rabbits riot (1857)</b>.</li>
+<li><b>"Nebraska!" political notice (1854)</b> and Henry Wilson (Free Soil founder, later Grant's VP).</li>
+<li><b>Armed abolitionists in Kansas (John Doy, 1859)</b>.</li>
+<li><b>Wide Awake Club certificate (1860)</b>: "Free Speech, Free Soil, Free Men"; eye watching the slave power.</li>
+<li><b>Lincoln baseball cartoon (1860)</b>: rail "Equal Rights and Free Territory"; Bell, Douglas, Breckinridge "skunk'd."</li>
+<li><b>Alabama secession flag</b>; <b>1850 California gold ad</b> (practice MCQ); <b>California population graph</b> (SAQ).</li>
+<li>DBQ: <b>The Irish in America</b> (Sadlier novel 1855; Scotsman on canal workers 1840; Margaret McCarthy letter 1850; "No Irish need apply" ad 1852; Garrison letter 1852; Catholic Herald missing-person ads; <i>Know-Nothing and American Crusader</i> 1854; Harper's Bible-in-schools cartoon 1859).</li>
+<li>Firsthand: Stuart, Stephens, Harris on secession.</li></ul></div>
+<div class="box"><h4>Chapter 13</h4><ul>
+<li><b>Ruins of Richmond (1865)</b>: women in mourning black.</li>
+<li><b>57th Georgia officers and enslaved cook</b>.</li>
+<li><b>Map 13.1 Eastern Campaigns 1862</b>; <b>Map 13.2 Western Campaigns 1861–62</b>; <b>Map 13.3 Lee invades the North 1863</b>; <b>Map 13.4 Closing Virginia campaign 1864–65</b>; <b>Map 13.5 Sherman's march</b> (followed rail lines, twisted rails).</li>
+<li><b>Union gunboats at Island No. 10</b> (Currier & Ives).</li>
+<li><b>Antietam dead</b> (Gardner photo, Brady exhibit): brought war home.</li>
+<li><b>African American refugees in Virginia</b> (contrabands with washtubs at Lafayette's old headquarters).</li>
+<li><b>Trestle bridge at Whiteside</b> (Union engineering).</li>
+<li><b>Military conscription print</b> (Currier & Ives satire of Confederate draft).</li>
+<li><b>Black soldier portrait, Benton Barracks, St. Louis</b>.</li>
+<li><b>Nurse Ann Bell</b> (Nashville hospital); <b>Emma Edmonds</b> (nurse and spy).</li>
+<li><b>Grant at Massaponax Church (1864)</b>; <b>Sherman portrait</b>; <b>Southern refugees sketch</b> (Harper's 1864).</li>
+<li><b>Table 13.1</b>: House votes on the 13th Amendment (Feb 1864 trial 78–62; June 1864 93–65, failed; Jan 31, 1865 119–56, passed).</li>
+<li>Docs: medicine set (Tipler, minié ball, Kohn photo, Cumming, Keen, Letterman); "These Honored Dead" (Montgomery, Whitman, Alcott, Gettysburg Address); Staunton Spectator on shortages (MCQ); Lincoln to Greeley (MCQ).</li></ul></div>
+<div class="box"><h4>Chapter 14</h4><ul>
+<li><b>Celebrating the 15th Amendment (Baltimore, 1870)</b> lithograph: Martin Delany (first Black Army field officer), Douglass, Hiram Revels; "The Ballot Box is open to us."</li>
+<li><b>New Orleans massacre (1866)</b> image.</li>
+<li><b>Thomas Nast, "We Accept the Situation" (1867)</b>.</li>
+<li><b>Map 14.1 Reconstruction</b> (5 military districts; readmission and "redemption" dates).</li>
+<li><b>Table 14.1</b> laws and amendments.</li>
+<li><b>"Out in the Cold" (1884)</b> suffrage cartoon; <b>Woodhull and Claflin trying to vote</b>.</li>
+<li><b>Map 14.2 Barrow Plantation 1860 vs. 1881</b>; <b>Picking cotton in Mississippi</b>.</li>
+<li><b>Hiram Revels portrait</b>; <b>Coal Creek miners</b>; <b>Freedmen's school, Petersburg</b>; <b>Fisk Jubilee Singers (1873)</b>.</li>
+<li><b>Great Railroad Strike, Pittsburgh (1877)</b>; <b>"Grantism" (Puck)</b>; <b>Klan mask</b> (horns and fangs, NC).</li>
+<li>Docs: Haiti 1826 labor code; Coleman testimony; Lost Cause set; Mississippi Black Code (MCQ).</li></ul></div>
+</div></div></section>
+
+<section class="band notes" id="tips"><div class="wrap">
+<h2>Every AP exam tip from the guide</h2>
+<p class="lead">The textbook flags these as likely test material. Click any to see a model answer.</p>
+<div id="tiplist"></div>
+</div></section>
+
+<section class="band notes alt" id="cards"><div class="wrap">
+<h2>Flashcards</h2>
+<p class="lead">Every "Term to Know" and "Key Person" from all three chapter reviews, plus extra must-knows. Tap the card (or press space) to flip; mark it known or still learning. Your progress stays in this browser.</p>
+<div class="cardzone">
+ <div class="ctrl"><select id="fdeck" aria-label="Deck"><option value="all">All chapters</option><option value="12">Chapter 12</option><option value="13">Chapter 13</option><option value="14">Chapter 14</option><option value="15">The West</option></select>
+ <select id="fmode" aria-label="Show first"><option value="t">Show term first</option><option value="d">Show definition first</option></select>
+ <label style="display:flex;gap:6px;align-items:center;font-size:15px"><input type="checkbox" id="fonly" style="width:20px;height:20px"> Only cards I'm still learning</label></div>
+ <div class="flash" id="flash" tabindex="0" role="button" aria-label="Flashcard, press to flip"><div class="t" id="ftxt"></div><small id="fhint">tap to flip</small></div>
+ <div class="ctrl"><button class="btn" id="fprev">Previous</button><button class="btn" id="fbad">Still learning</button><button class="btn pri" id="fgood">Know it</button><button class="btn" id="fnext">Next</button><button class="btn" id="fshuf">Shuffle</button><button class="btn" id="freset">Reset progress</button></div>
+ <div class="meter"><i id="fbar"></i></div><div id="fstat" style="font-size:14px;color:var(--mut)"></div>
+</div>
+</div></section>
+
+<section class="band notes alt" id="mcqstyle"><div class="wrap">
+<h2>How APUSH MCQs are built (and how to beat them)</h2>
+<p class="lead">Based on your Henretta Unit 5 MCQs and the College Board format: every question is a source plus a historical-thinking skill. Knowing which skill a stem is testing tells you what kind of answer to hunt for.</p>
+<table class="stack ref" style="width:100%;border-collapse:collapse;margin-top:14px"><thead><tr><th>Stem says</th><th>Skill tested</th><th>What the right answer looks like</th><th>Example from your test</th></tr></thead><tbody>
+<tr><td>"best serves as evidence of" / "best reflects"</td><td>Sourcing and claims</td><td>The broad development the source illustrates, not a detail it mentions</td><td>Staunton Spectator → mobilization of society for war</td></tr>
+<tr><td>"most directly a response to" / "emerged from the context of"</td><td>Contextualization</td><td>The immediate, recent cause, dated before the source</td><td>Black Codes → southern resistance to Reconstruction</td></tr>
+<tr><td>"primarily a result of" / "led to"</td><td>Causation</td><td>Cause: before the source. Effect: after. Check the dates first</td><td>Dred Scott → deepening sectional division</td></tr>
+<tr><td>"most similar to"</td><td>Comparison (often across eras)</td><td>Same underlying logic, not the same topic</td><td>Lincoln to Greeley ≈ Jefferson and the Louisiana Purchase (pragmatism over principle)</td></tr>
+<tr><td>"would most likely support / oppose"</td><td>Point of view</td><td>What follows from the author's stated values</td><td>Lincoln's "personal wish" → the 13th Amendment</td></tr>
+<tr><td>"most directly contradicts / challenges"</td><td>Argumentation</td><td>A later development that reverses the source's stated position</td><td>Greeley letter vs. Emancipation Proclamation</td></tr>
+<tr><td>"EXCEPT" / "NOT"</td><td>Causation or context</td><td>The one choice from the wrong period or a different process</td><td>Dawes → forced removal west of the Mississippi (1830s, not 1880s)</td></tr>
+<tr><td>"significance" / "main purpose"</td><td>Sourcing (purpose)</td><td>Why it was written or what it did, not a summary of it</td><td>Mississippi Black Code → enforce labor control</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:18px">
+<div class="box"><h4>The five traps in wrong answers</h4><ul style="margin:0;padding-left:1.1em">
+<li><b>True but irrelevant:</b> an accurate fact from the unit that doesn't answer this stem (e.g., the 54th Massachusetts in a question about finance).</li>
+<li><b>Wrong time:</b> an "effect" that happened before the source, or a "cause" from after it (Kansas-Nebraska as context for an 1852 speech).</li>
+<li><b>Indirect, not direct:</b> a real long-term cause when the stem asks for the immediate one.</li>
+<li><b>Topic look-alike:</b> in "most similar to," a choice on the same subject but with opposite logic (McCulloch backed federal power; Johnson's veto attacked it).</li>
+<li><b>Too absolute:</b> "all," "entirely," "fully," "no." History rarely works that way (the Proclamation did not free "all" enslaved people).</li></ul></div>
+<div class="box"><h4>A 20-second routine for every question</h4><ol style="margin:0;padding-left:1.2em">
+<li>Read the citation first: who wrote it, when, and for whom.</li>
+<li>Put the date on your mental timeline: what had just happened?</li>
+<li>Name the skill the stem is testing (table above).</li>
+<li>Cross out anything from the wrong decade, then anything true but off-topic.</li>
+<li>Between the last two, pick the one that answers the exact verb ("most directly," "primarily").</li>
+<li>Never pick an answer just because it's the longest or most detailed.</li></ol></div>
+</div>
+</div></section>
+
+<section class="band notes" id="quiz"><div class="wrap">
+<h2>Practice test</h2>
+<p class="lead">292 questions. By default each test has just one source (up to 3 questions on it); the rest are standalone questions on specific Unit 5 content, using EXCEPT, "best explains," and cross-period "most similar to" stems. The 116-question hardest tier uses real exam traps (true-but-irrelevant choices, wrong-decade effects, look-alike comparisons) and is served first. Choices are shuffled every time, and answer length is no clue. Each new test serves questions you haven't seen yet. When you run out, have Claude write fresh ones.</p>
+<div class="ctrl" style="margin-top:12px">
+<select id="qmode" aria-label="Test type"><option value="mix">Full mix, hardest unseen first</option><option value="hard">Hardest tier only (116)</option><option value="sets">Source-based sets only</option><option value="past">Your Henretta past test (21)</option><option value="miss">Questions I missed</option><option value="ai">Questions Claude wrote for me</option></select>
+<select id="qdeck" aria-label="Topic"><option value="all">All Unit 5 topics</option><option value="12">Ch 12 Sectional crisis</option><option value="13">Ch 13 Civil War</option><option value="14">Ch 14 Reconstruction</option><option value="15">The West, 1850–1890</option></select>
+<select id="qlen" aria-label="Quiz length"><option value="15">About 15 questions</option><option value="25">About 25 questions</option><option value="55">About 55 (full test)</option><option value="999">Everything</option></select>
+<select id="qsrc" aria-label="Source questions"><option value="one">1 source (up to 3 questions), rest standalone</option><option value="none">No source questions</option><option value="two">2 sources (up to 6 questions)</option><option value="any">Any mix</option></select>
+<button class="btn pri" id="qstart">New test</button><button class="btn" id="qreset">Reset seen/missed</button></div>
+<div class="qinfo" id="qinfo"></div>
+<div style="margin-top:8px"><span id="qscore"></span></div>
+<div id="qbox"></div>
+<div id="qendbox"></div>
+<div class="gen" id="genbox">
+<h3>Make brand-new questions</h3>
+<p style="margin:0;max-width:72ch">Claude writes new questions matched to your test: mostly standalone questions on specific Unit 5 content plus one primary-source set, with close distractors and balanced answer lengths. They're saved in this browser and added to your question pool.</p>
+<div class="ctrl" style="margin-top:10px"><select id="gtopic" aria-label="Generate topic"><option value="all">All Unit 5 topics</option><option value="weak">My weak spots (from missed questions)</option><option value="12">Ch 12 Sectional crisis</option><option value="13">Ch 13 Civil War</option><option value="14">Ch 14 Reconstruction</option><option value="15">The West, 1850–1890</option></select>
+<select id="gcount" aria-label="How many sets"><option value="2">6 questions</option><option value="3" selected>9 questions</option><option value="5">15 questions</option></select>
+<button class="btn pri" id="gbtn">Write new questions</button><button class="btn hid" id="gstop">Stop</button></div>
+<div id="genstat" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band notes alt" id="frq"><div class="wrap">
+<h2>SAQ, DBQ and LEQ practice with evidence banks</h2>
+<p class="lead">Every short-answer and essay prompt from the chapter reviews, plus likely LEQs. Open each for the evidence you'd use.</p>
+<div id="frqlist"></div>
+</div></section>
+
+<section class="band notes" id="chron"><div class="wrap">
+<h2>Full chronology, 1787–1935 (with the West)</h2>
+<p class="lead">All three chapter timelines merged and filled in.</p>
+<table class="stack ref" id="chrontab" style="width:100%;border-collapse:collapse;margin-top:14px"><thead><tr><th>Date</th><th>Event</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<section class="band notes" id="tl"><div class="wrap">
+<h2>Where to next?</h2>
+<p class="lead">Every part of Unit 5 has its own page. Pick one here or from the menu.</p>
+<div class="ga-dir" id="gaDir"></div>
+</div></section>
+
+<section class="band notes" id="lb"><div class="wrap">
+<h2>Leaderboard</h2>
+<p class="lead">Who's doing best on practice tests, games and categories.</p>
+<div id="lbBox"></div>
+</div></section>
+
+<footer class="band" style="background:var(--blue);color:#d7e3f5;font-size:14.5px"><div class="wrap">Built from your APUSH study guide (Chapters 12–14: Sectional Conflict and Crisis; Bloody Ground: The Civil War; Reconstruction). The West section, the categorization terms and the past-test questions come from your Unit 5 handouts, not the PDF. A few widely tested details not spelled out in the guide (Anaconda Plan, Freeport Doctrine, Mississippi Plan, actual 1860 and 1876 electoral numbers) are added and flagged in the notes.</div></footer>
+</div><!-- /v-unit -->
+
+<script defer src="unit.js"></script>
+<script defer src="content.js"></script>
+<script defer src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
